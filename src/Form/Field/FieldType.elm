@@ -1,5 +1,5 @@
 module Form.Field.FieldType exposing
-    ( FieldType(..), StringFieldType(..), SimpleFieldType(..), BoolFieldType(..), CheckboxFieldType(..), IntegerFieldType(..), MultiStringFieldType(..), DateFieldType, DateConfig(..), ListStringFieldType(..)
+    ( FieldType(..), StringFieldType(..), SimpleFieldType(..), BoolFieldType(..), CheckboxFieldType(..), GroupFieldType(..), IntegerFieldType(..), MultiStringFieldType(..), DateFieldType, DateConfig(..), ListStringFieldType(..)
     , decoder
     , dateConfigToString, toAutoComplete, toClass, toMaxLength, toType, dateDefault, dateOfBirth, datePast, dateFuture, minAgeDefault, maxAgeDefault
     )
@@ -9,7 +9,7 @@ module Form.Field.FieldType exposing
 
 # FieldType
 
-@docs FieldType, StringFieldType, SimpleFieldType, BoolFieldType, CheckboxFieldType, IntegerFieldType, MultiStringFieldType, DateFieldType, DateConfig, ListStringFieldType
+@docs FieldType, StringFieldType, SimpleFieldType, BoolFieldType, CheckboxFieldType, GroupFieldType, IntegerFieldType, MultiStringFieldType, DateFieldType, DateConfig, ListStringFieldType
 
 
 # Decoder
@@ -36,6 +36,7 @@ type FieldType
     | MultiStringType MultiStringFieldType
     | BoolType BoolFieldType
     | IntegerType IntegerFieldType
+    | GroupType GroupFieldType
 
 
 {-| -}
@@ -76,6 +77,11 @@ type SimpleFieldType
     | Url
     | TextArea
     | Time
+
+
+{-| -}
+type GroupFieldType
+    = CheckboxGroup
 
 
 {-| -}
@@ -208,6 +214,9 @@ fromString str =
 
         "checkbox_consent" ->
             Just (BoolType (CheckboxType CheckboxConsent))
+
+        "checkbox_group" ->
+            Just (GroupType CheckboxGroup)
 
         "radio_bool" ->
             Just (BoolType RadioBool)

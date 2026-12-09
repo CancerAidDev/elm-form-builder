@@ -1,6 +1,6 @@
 .form-container {
   display: grid;
-  gap: 1rem;
+  gap: 2rem;
   grid-template-columns: 1fr 1fr;
   grid-template-rows: auto auto auto;
 }
@@ -12,6 +12,19 @@
   grid-row: span 4;
 }
 
+.form-input:has(>:nth-child(2)) {
+    grid-row: span 2;
+}
+
+.form-input:has(>:nth-child(3)) {
+    grid-row: span 3;
+}
+
+.form-input:has(>:nth-child(4)) {
+    grid-row: span 4;
+}
+
+
 .form-input > label {
   align-self: end;
 }
@@ -22,6 +35,16 @@
 
 .form-input.is-col-span-2 {
   grid-column: span 2;
+}
+
+.checkbox-group {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.checkbox-group + .help.is-danger:not(:empty) {
+  margin-top: 16px;
 }
 
 .is-disabled,

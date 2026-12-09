@@ -38,6 +38,9 @@ update msg fields =
         Msg.UpdateBoolField key value ->
             ( Fields.updateBoolField key value fields, Cmd.none )
 
+        Msg.UpdateCheckboxGroupField groupKey checkboxKey value ->
+            ( Fields.updateCheckboxGroupField groupKey checkboxKey value fields, Cmd.none )
+
         Msg.UpdateRadioStringField key value ->
             ( Fields.updateOptionField key value fields, Cmd.none )
 

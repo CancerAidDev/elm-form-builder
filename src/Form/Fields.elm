@@ -1,7 +1,7 @@
 module Form.Fields exposing
     ( Fields
     , decoder, encode
-    , updateBoolField, updateFieldRemoteOptions, updateIntegerField, updateOptionField, updateRadioBoolField, updateRadioEnumField, updateStringField, updateMultiStringOptionField, updateShowDropdown, resetValueToDefault, updateSearchbar, updateTags, updateTagInput
+    , updateBoolField, updateCheckboxGroupField, updateFieldRemoteOptions, updateIntegerField, updateOptionField, updateRadioBoolField, updateRadioEnumField, updateStringField, updateMultiStringOptionField, updateShowDropdown, resetValueToDefault, updateSearchbar, updateTags, updateTagInput
     , hasCheckboxConsentField, isEnabled, isShown
     )
 
@@ -20,7 +20,7 @@ module Form.Fields exposing
 
 # Update helpers
 
-@docs updateBoolField, updateFieldRemoteOptions, updateIntegerField, updateOptionField, updateRadioBoolField, updateRadioEnumField, updateStringField, updateMultiStringOptionField, updateShowDropdown, resetValueToDefault, updateSearchbar, updateTags, updateTagInput
+@docs updateBoolField, updateCheckboxGroupField, updateFieldRemoteOptions, updateIntegerField, updateOptionField, updateRadioBoolField, updateRadioEnumField, updateStringField, updateMultiStringOptionField, updateShowDropdown, resetValueToDefault, updateSearchbar, updateTags, updateTagInput
 
 
 # Predicates
@@ -118,6 +118,14 @@ updateOptionField key value =
 updateBoolField : String -> Bool -> Fields -> Fields
 updateBoolField key value =
     Dict.update key (Maybe.map (Field.updateBoolValue value))
+        >> updateEnabledByFields
+        >> updateHiddenByFields
+
+
+{-| -}
+updateCheckboxGroupField : String -> String -> Bool -> Fields -> Fields
+updateCheckboxGroupField groupKey checkboxKey value =
+    Dict.update groupKey (Maybe.map (Field.updateCheckboxGroupValue checkboxKey value))
         >> updateEnabledByFields
         >> updateHiddenByFields
 
@@ -297,6 +305,9 @@ getTriggersByValue key fields =
 
         Just (Field.BoolField_ (Field.CheckboxField { value })) ->
             Just value
+
+        Just (Field.GroupField_ (Field.CheckboxGroupField { checkboxes })) ->
+            Just (List.any .value checkboxes)
 
         Just (Field.IntegerField_ field) ->
             Just

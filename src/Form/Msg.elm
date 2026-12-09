@@ -21,6 +21,7 @@ type Msg
     | UpdateMultiStringField String Option.Option Bool
     | UpdateRadioStringField String Option.Option
     | UpdateBoolField String Bool
+    | UpdateCheckboxGroupField String String Bool
     | UpdateRadioBoolField String Bool
     | UpdateRadioEnumField String RadioEnum.Value
     | UpdateIntegerField String String

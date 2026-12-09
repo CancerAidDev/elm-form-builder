@@ -93,6 +93,11 @@ validateField locale fields field =
                     )
                 |> Result.mapError BoolError_
 
+        Field.GroupField_ (Field.CheckboxGroupField properties) ->
+            validateCheckboxGroup properties
+                |> Result.map (always field)
+                |> Result.mapError CheckboxGroupError_
+
         Field.IntegerField_ integerField ->
             validateIntegerField integerField
                 |> Result.map
@@ -121,6 +126,15 @@ validateBoolField properties =
 
     else
         Err ConsentIsRequired
+
+
+validateCheckboxGroup : Field.CheckboxGroupFieldProperties -> Result CheckboxGroupError ()
+validateCheckboxGroup properties =
+    if List.any (\checkbox -> checkbox.required == Required.Yes && not checkbox.value) properties.checkboxes then
+        Err (CheckboxRequired properties.requiredMessage)
+
+    else
+        Ok ()
 
 
 validateRadioBoolField : Fields.Fields -> Field.Field -> Field.RadioBoolFieldProperties -> Result BoolError (Maybe Bool)
@@ -227,6 +241,10 @@ type BoolError
     | EmptyBoolError
 
 
+type CheckboxGroupError
+    = CheckboxRequired (Maybe String)
+
+
 {-| -}
 type IntegerError
     = GreaterThanMax Int
@@ -240,6 +258,7 @@ type Error
     = StringError_ Field.StringField StringFieldTypes.StringFieldError
     | MultiStringError_ MultiStringError
     | BoolError_ BoolError
+    | CheckboxGroupError_ CheckboxGroupError
     | IntegerError_ IntegerError
 
 
@@ -258,6 +277,9 @@ errorToMessage locale error =
 
         BoolError_ EmptyBoolError ->
             "Field is required"
+
+        CheckboxGroupError_ (CheckboxRequired customMessage) ->
+            Maybe.withDefault "Field is required" customMessage
 
         IntegerError_ (GreaterThanMax max) ->
             "Must be less than " ++ String.fromInt max
