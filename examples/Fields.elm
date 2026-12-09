@@ -3,7 +3,7 @@ module Fields exposing (..)
 import Dict
 import Form.Field as FormField
 import Form.Field.Direction as Direction
-import Form.Field.LegalType as LegalType
+import Form.Field.GroupCheckboxType as GroupCheckboxType
 import Form.Field.Required as IsRequired
 import Form.Field.Width as Width
 import Form.Fields as FormFields
@@ -419,9 +419,9 @@ fields =
             |> (\group ->
                     { group
                         | checkboxes =
-                            [ { key = "terms", label = "I accept the [terms and conditions](https://example.com/terms)", required = IsRequired.Yes, legalType = Just LegalType.DataCollection, value = False }
-                            , { key = "privacy", label = "I have read the **privacy policy**", required = IsRequired.Yes, legalType = Just LegalType.PrivacyPolicy, value = False }
-                            , { key = "newsletter", label = "Send me the newsletter", required = IsRequired.No, legalType = Nothing, value = False }
+                            [ { key = "terms", label = "I accept the [terms and conditions](https://example.com/terms)", required = IsRequired.Yes, tipe = Just GroupCheckboxType.DataCollection, value = False }
+                            , { key = "privacy", label = "I have read the **privacy policy**", required = IsRequired.Yes, tipe = Just GroupCheckboxType.PrivacyPolicy, value = False }
+                            , { key = "newsletter", label = "Send me the newsletter", required = IsRequired.No, tipe = Nothing, value = False }
                             ]
                     }
                )

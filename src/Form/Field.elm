@@ -5,7 +5,7 @@ module Form.Field exposing
     , integer, linearScale, checkbox, checkboxGroup, color, date, httpSelect, text, multiHttpSelect, multiSelect, radio, radioBool, radioEnum, searchableSelect, httpSearchableSelect, searchableMultiSelect, select, tag, url, phone, time, textArea, email
     , setDateDefault, setDateFuture, setDateOfBirth, setDatePast, setMinDate, setMaxDate, setMinDateOffset, setMaxDateOffset, setMin, setMax, setMinScale, setMaxScale, setLeftLabel, setRightLabel, setDefault, setDirection, setDisabled, setEnabledBy, setForbiddenEmailDomains, setHidden, setIsRequired, setLabel, setLabelExtraContent, setNullableOptionLabel, setOptions, setOrder, setPlaceholder, setRegexValidation, setRemoteUrl, setSearchableOptions, setSelectablePlaceholder, setShowHexValue, setTagsInputBar, setUnhiddenBy, setValue, setWidth
     , nullableOptionValue
-    , getBoolProperties, getCheckboxGroupLegalTypes, getEnabledBy, getUnhiddenBy, getLabel, getLabelExtraContent, getIntegerValue, getOrder, getProperties, getStringType, getStringValue, getStringValue_, getParsedDateValue_, getMultiStringValue_, getType, getUrl, getMax, getMin, getDecoderForOptions
+    , getBoolProperties, getCheckboxGroupTypes, getEnabledBy, getUnhiddenBy, getLabel, getLabelExtraContent, getIntegerValue, getOrder, getProperties, getStringType, getStringValue, getStringValue_, getParsedDateValue_, getMultiStringValue_, getType, getUrl, getMax, getMin, getDecoderForOptions
     , resetValueToDefault, updateBoolValue, updateCheckboxValue_, updateCheckboxGroupValue, updateIntegerValue, updateIntegerValue_, updateRadioBoolValue, updateRadioBoolValue_, updateRadioEnumValue, updateRadioEnumValue_, updateRemoteOptions, updateStringValue, updateParsedDateValue, updateStringDisabled, updateMultiStringOption, updateStringValue_, updateMultiStringValue_, updateShowDropdown, maybeUpdateStringValue, updateTagsInputBarValue, updateTagsValue, updateTagsValue_, updateSearchableSelectInput
     , isCheckbox, isRequired, isSpanLabel
     , encode
@@ -45,7 +45,7 @@ module Form.Field exposing
 
 # Getters
 
-@docs getBoolProperties, getCheckboxGroupLegalTypes, getEnabledBy, getUnhiddenBy, getLabel, getLabelExtraContent, getIntegerValue, getOrder, getProperties, getStringType, getStringValue, getStringValue_, getParsedDateValue_, getMultiStringValue_, getType, getUrl, getMax, getMin, getDecoderForOptions
+@docs getBoolProperties, getCheckboxGroupTypes, getEnabledBy, getUnhiddenBy, getLabel, getLabelExtraContent, getIntegerValue, getOrder, getProperties, getStringType, getStringValue, getStringValue_, getParsedDateValue_, getMultiStringValue_, getType, getUrl, getMax, getMin, getDecoderForOptions
 
 
 # Setters
@@ -72,8 +72,8 @@ module Form.Field exposing
 import Form.Field.DecoderForOptions as DecoderForOptions exposing (DecoderForOptions)
 import Form.Field.Direction as Direction
 import Form.Field.FieldType as FieldType
+import Form.Field.GroupCheckboxType as GroupCheckboxType
 import Form.Field.LabelExtraContent as LabelExtraContent
-import Form.Field.LegalType as LegalType
 import Form.Field.Option as Option
 import Form.Field.RadioEnum as RadioEnum
 import Form.Field.Required as Required
@@ -1729,7 +1729,7 @@ type alias GroupCheckbox =
     { key : String
     , label : String
     , required : Required.IsRequired
-    , legalType : Maybe LegalType.LegalType
+    , tipe : Maybe GroupCheckboxType.GroupCheckboxType
     , value : Bool
     }
 
@@ -2268,13 +2268,13 @@ updateSearchableSelectInput input_ field =
             field
 
 
-{-| The legal types set on the checkboxes of a checkbox group, in order. Empty for any other field.
+{-| The types set on the checkboxes of a checkbox group, in order. Empty for any other field.
 -}
-getCheckboxGroupLegalTypes : Field -> List LegalType.LegalType
-getCheckboxGroupLegalTypes field =
+getCheckboxGroupTypes : Field -> List GroupCheckboxType.GroupCheckboxType
+getCheckboxGroupTypes field =
     case field of
         GroupField_ (CheckboxGroupField { checkboxes }) ->
-            List.filterMap .legalType checkboxes
+            List.filterMap .tipe checkboxes
 
         _ ->
             []

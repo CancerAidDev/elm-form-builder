@@ -23,7 +23,7 @@ group requiredMessage members =
         , checkboxes =
             List.indexedMap
                 (\index ( required, value ) ->
-                    { key = "c" ++ String.fromInt index, label = "Checkbox", required = required, legalType = Nothing, value = value }
+                    { key = "c" ++ String.fromInt index, label = "Checkbox", required = required, tipe = Nothing, value = value }
                 )
                 members
         }

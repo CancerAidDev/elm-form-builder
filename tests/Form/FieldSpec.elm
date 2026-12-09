@@ -3,7 +3,7 @@ module Form.FieldSpec exposing (suite)
 import Expect
 import Form.Field as Field
 import Form.Field.Direction as Direction
-import Form.Field.LegalType as LegalType
+import Form.Field.GroupCheckboxType as GroupCheckboxType
 import Form.Field.Required as Required
 import Form.Field.Width as Width
 import Fuzz
@@ -40,8 +40,8 @@ suite =
                         Field.checkboxGroup
                             { checkboxGroupDefault
                                 | checkboxes =
-                                    [ { key = "a", label = "A", required = Required.Yes, legalType = Nothing, value = False }
-                                    , { key = "b", label = "B", required = Required.No, legalType = Nothing, value = False }
+                                    [ { key = "a", label = "A", required = Required.Yes, tipe = Nothing, value = False }
+                                    , { key = "b", label = "B", required = Required.No, tipe = Nothing, value = False }
                                     ]
                             }
                 in
@@ -49,28 +49,28 @@ suite =
                     |> Field.encode
                     |> Encode.encode 0
                     |> Expect.equal "{\"a\":false,\"b\":true}"
-        , Test.test "getCheckboxGroupLegalTypes returns the legal types set on members" <|
+        , Test.test "getCheckboxGroupTypes returns the types set on members" <|
             \_ ->
                 let
                     base =
                         Field.checkboxGroupDefault
 
-                    member key legalType =
-                        { key = key, label = key, required = Required.No, legalType = legalType, value = False }
+                    member key tipe =
+                        { key = key, label = key, required = Required.No, tipe = tipe, value = False }
                 in
                 Field.checkboxGroup
                     { base
                         | checkboxes =
-                            [ member "a" (Just LegalType.DataCollection)
+                            [ member "a" (Just GroupCheckboxType.DataCollection)
                             , member "b" Nothing
-                            , member "c" (Just LegalType.PrivacyPolicy)
+                            , member "c" (Just GroupCheckboxType.PrivacyPolicy)
                             ]
                     }
-                    |> Field.getCheckboxGroupLegalTypes
-                    |> Expect.equal [ LegalType.DataCollection, LegalType.PrivacyPolicy ]
-        , Test.test "getCheckboxGroupLegalTypes is empty for other fields" <|
+                    |> Field.getCheckboxGroupTypes
+                    |> Expect.equal [ GroupCheckboxType.DataCollection, GroupCheckboxType.PrivacyPolicy ]
+        , Test.test "getCheckboxGroupTypes is empty for other fields" <|
             \_ ->
-                Field.getCheckboxGroupLegalTypes (Field.checkbox Field.checkboxDefault)
+                Field.getCheckboxGroupTypes (Field.checkbox Field.checkboxDefault)
                     |> Expect.equal []
         , Test.fuzz2 Fuzz.string Fuzz.string "Update Radio " <|
             \option1 option2 ->

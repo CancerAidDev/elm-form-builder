@@ -5,8 +5,8 @@ import Expect
 import Form.Field as Field
 import Form.Field.DecoderForOptions as DecoderForOptions
 import Form.Field.FieldType as FieldType
+import Form.Field.GroupCheckboxType as GroupCheckboxType
 import Form.Field.Json as Json
-import Form.Field.LegalType as LegalType
 import Form.Field.Required as Required
 import Form.Field.Width as Width
 import Form.Fields as Fields
@@ -727,8 +727,8 @@ suite =
                                         , unhiddenBy = Nothing
                                         , requiredMessage = Just "Accept everything"
                                         , checkboxes =
-                                            [ { key = "a", label = "A", required = Required.Yes, legalType = Nothing, value = False }
-                                            , { key = "b", label = "B", required = Required.No, legalType = Nothing, value = False }
+                                            [ { key = "a", label = "A", required = Required.Yes, tipe = Nothing, value = False }
+                                            , { key = "b", label = "B", required = Required.No, tipe = Nothing, value = False }
                                             ]
                                         }
                                     )
@@ -763,7 +763,7 @@ suite =
                                     )
                                 )
                             )
-            , Test.test "Checkbox group field decoder reads legalType on checkboxes" <|
+            , Test.test "Checkbox group field decoder reads type on checkboxes" <|
                 \_ ->
                     Decode.decodeString decoder
                         """{
@@ -771,7 +771,7 @@ suite =
                             "type": "checkbox_group",
                             "width": "100%",
                             "checkboxes": [
-                                { "key": "a", "label": "A", "required": true, "legalType": "privacy_policy" },
+                                { "key": "a", "label": "A", "required": true, "type": "privacy_policy" },
                                 { "key": "b", "label": "B", "required": false }
                             ]
                         }"""
@@ -779,20 +779,20 @@ suite =
                             (\( _, field ) ->
                                 case field of
                                     Field.GroupField_ (Field.CheckboxGroupField { checkboxes }) ->
-                                        List.map .legalType checkboxes
+                                        List.map .tipe checkboxes
 
                                     _ ->
                                         []
                             )
-                        |> Expect.equal (Ok [ Just LegalType.PrivacyPolicy, Nothing ])
-            , Test.test "Checkbox group field decoder rejects an unknown legalType" <|
+                        |> Expect.equal (Ok [ Just GroupCheckboxType.PrivacyPolicy, Nothing ])
+            , Test.test "Checkbox group field decoder rejects an unknown type" <|
                 \_ ->
                     Decode.decodeString decoder
                         """{
                             "key": "terms",
                             "type": "checkbox_group",
                             "width": "100%",
-                            "checkboxes": [ { "key": "a", "label": "A", "required": true, "legalType": "nope" } ]
+                            "checkboxes": [ { "key": "a", "label": "A", "required": true, "type": "nope" } ]
                         }"""
                         |> Expect.err
             , Test.test "Checkbox group field decoder with missing checkboxes" <|
