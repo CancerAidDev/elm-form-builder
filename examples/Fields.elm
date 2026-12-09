@@ -3,6 +3,7 @@ module Fields exposing (..)
 import Dict
 import Form.Field as FormField
 import Form.Field.Direction as Direction
+import Form.Field.LegalType as LegalType
 import Form.Field.Required as IsRequired
 import Form.Field.Width as Width
 import Form.Fields as FormFields
@@ -411,6 +412,21 @@ fields =
             |> FormField.setLabel "By checking this box, I confirm that we have the above person's consent for the above personal information to be shared and to be contacted for the purposes of a Program, and to be processed."
             |> FormField.setOrder order
             |> FormField.checkbox
+        )
+    , \order ->
+        ( "Checkbox group"
+        , FormField.checkboxGroupDefault
+            |> (\group ->
+                    { group
+                        | checkboxes =
+                            [ { key = "terms", label = "I accept the [terms and conditions](https://example.com/terms)", required = IsRequired.Yes, legalType = Just LegalType.DataCollection, value = False }
+                            , { key = "privacy", label = "I have read the **privacy policy**", required = IsRequired.Yes, legalType = Just LegalType.PrivacyPolicy, value = False }
+                            , { key = "newsletter", label = "Send me the newsletter", required = IsRequired.No, legalType = Nothing, value = False }
+                            ]
+                    }
+               )
+            |> FormField.setOrder order
+            |> FormField.checkboxGroup
         )
     , \order ->
         ( "Checkbox with link"
