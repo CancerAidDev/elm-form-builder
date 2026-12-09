@@ -5,7 +5,7 @@ module Form.Field exposing
     , integer, linearScale, checkbox, checkboxGroup, color, date, httpSelect, text, multiHttpSelect, multiSelect, radio, radioBool, radioEnum, searchableSelect, httpSearchableSelect, searchableMultiSelect, select, tag, url, phone, time, textArea, email
     , setDateDefault, setDateFuture, setDateOfBirth, setDatePast, setMinDate, setMaxDate, setMinDateOffset, setMaxDateOffset, setMin, setMax, setMinScale, setMaxScale, setLeftLabel, setRightLabel, setDefault, setDirection, setDisabled, setEnabledBy, setForbiddenEmailDomains, setHidden, setIsRequired, setLabel, setLabelExtraContent, setNullableOptionLabel, setOptions, setOrder, setPlaceholder, setRegexValidation, setRemoteUrl, setSearchableOptions, setSelectablePlaceholder, setShowHexValue, setTagsInputBar, setUnhiddenBy, setValue, setWidth
     , nullableOptionValue
-    , getBoolProperties, getEnabledBy, getUnhiddenBy, getLabel, getLabelExtraContent, getIntegerValue, getOrder, getProperties, getStringType, getStringValue, getStringValue_, getParsedDateValue_, getMultiStringValue_, getType, getUrl, getMax, getMin, getDecoderForOptions
+    , getBoolProperties, getCheckboxGroupLegalTypes, getEnabledBy, getUnhiddenBy, getLabel, getLabelExtraContent, getIntegerValue, getOrder, getProperties, getStringType, getStringValue, getStringValue_, getParsedDateValue_, getMultiStringValue_, getType, getUrl, getMax, getMin, getDecoderForOptions
     , resetValueToDefault, updateBoolValue, updateCheckboxValue_, updateCheckboxGroupValue, updateIntegerValue, updateIntegerValue_, updateRadioBoolValue, updateRadioBoolValue_, updateRadioEnumValue, updateRadioEnumValue_, updateRemoteOptions, updateStringValue, updateParsedDateValue, updateStringDisabled, updateMultiStringOption, updateStringValue_, updateMultiStringValue_, updateShowDropdown, maybeUpdateStringValue, updateTagsInputBarValue, updateTagsValue, updateTagsValue_, updateSearchableSelectInput
     , isCheckbox, isRequired, isSpanLabel
     , encode
@@ -45,7 +45,7 @@ module Form.Field exposing
 
 # Getters
 
-@docs getBoolProperties, getEnabledBy, getUnhiddenBy, getLabel, getLabelExtraContent, getIntegerValue, getOrder, getProperties, getStringType, getStringValue, getStringValue_, getParsedDateValue_, getMultiStringValue_, getType, getUrl, getMax, getMin, getDecoderForOptions
+@docs getBoolProperties, getCheckboxGroupLegalTypes, getEnabledBy, getUnhiddenBy, getLabel, getLabelExtraContent, getIntegerValue, getOrder, getProperties, getStringType, getStringValue, getStringValue_, getParsedDateValue_, getMultiStringValue_, getType, getUrl, getMax, getMin, getDecoderForOptions
 
 
 # Setters
@@ -73,6 +73,7 @@ import Form.Field.DecoderForOptions as DecoderForOptions exposing (DecoderForOpt
 import Form.Field.Direction as Direction
 import Form.Field.FieldType as FieldType
 import Form.Field.LabelExtraContent as LabelExtraContent
+import Form.Field.LegalType as LegalType
 import Form.Field.Option as Option
 import Form.Field.RadioEnum as RadioEnum
 import Form.Field.Required as Required
@@ -1728,6 +1729,7 @@ type alias GroupCheckbox =
     { key : String
     , label : String
     , required : Required.IsRequired
+    , legalType : Maybe LegalType.LegalType
     , value : Bool
     }
 
@@ -2264,6 +2266,18 @@ updateSearchableSelectInput input_ field =
 
         _ ->
             field
+
+
+{-| The legal types set on the checkboxes of a checkbox group, in order. Empty for any other field.
+-}
+getCheckboxGroupLegalTypes : Field -> List LegalType.LegalType
+getCheckboxGroupLegalTypes field =
+    case field of
+        GroupField_ (CheckboxGroupField { checkboxes }) ->
+            List.filterMap .legalType checkboxes
+
+        _ ->
+            []
 
 
 {-| -}

@@ -14,6 +14,7 @@ import Form.Field.DecoderForOptions as DecoderForOptions
 import Form.Field.Direction as Direction
 import Form.Field.FieldType as FieldType
 import Form.Field.LabelExtraContent as LabelExtraContent
+import Form.Field.LegalType as LegalType
 import Form.Field.Option as Option
 import Form.Field.RadioEnum as RadioEnum
 import Form.Field.Required as Required
@@ -915,10 +916,11 @@ decoderCheckboxGroupJson =
 
 decoderGroupCheckbox : Decode.Decoder Field.GroupCheckbox
 decoderGroupCheckbox =
-    Decode.succeed (\key label required -> { key = key, label = label, required = required, value = False })
+    Decode.succeed (\key label required legalType -> { key = key, label = label, required = required, legalType = legalType, value = False })
         |> DecodePipeline.required "key" Decode.string
         |> DecodePipeline.required "label" Decode.string
         |> DecodePipeline.required "required" Required.decoder
+        |> DecodePipeline.optional "legalType" (Decode.map Just LegalType.decoder) Nothing
 
 
 decoderSelectJson : Decode.Decoder JsonSelectFieldProperties
