@@ -25,6 +25,7 @@ import Form.Locale.Phone as Phone
 import Form.Msg as Msg
 import Form.Placeholder.Placeholder as Placeholder
 import Form.Validate as Validate
+import Form.View.Card as Card
 import Form.View.MultiSelect as MultiSelect
 import Form.View.Radio as Radio
 import Form.View.Select as Select
@@ -60,8 +61,60 @@ view time submitted locale fields key field =
             [ label key field disabled
             , HtmlExtra.viewMaybe labelExtraContent maybeLabelExtraContent
             , control time locale disabled key field
+            , nullableOption disabled key field
             , error submitted locale fields field
             ]
+
+
+{-| The nullable ("None of these apply") option shown beneath a field's input.
+Selecting it stores `Field.nullableOptionValue`; typing in the input replaces it.
+-}
+nullableOption : Bool -> String -> Field.Field -> Html.Html Msg.Msg
+nullableOption disabled key field =
+    case field of
+        Field.StringField_ (Field.SimpleField { nullableOptionLabel, value }) ->
+            nullableOptionLabel
+                |> Maybe.map
+                    (\title ->
+                        Card.card
+                            { id = key ++ "_nullable"
+                            , name = key ++ "_nullable"
+                            , title = title
+                            , description = Nothing
+                            , selected = value == Field.nullableOptionValue
+                            , disabled = disabled
+                            , onClick = Msg.UpdateStringField key Field.nullableOptionValue
+                            }
+                    )
+                |> Maybe.withDefault HtmlExtra.nothing
+
+        _ ->
+            HtmlExtra.nothing
+
+
+{-| The configured placeholder, falling back to the built-in one for the field type.
+No attribute is added when both are empty.
+-}
+placeholderFor : String -> FieldType.FieldType -> Maybe CountryCode.CountryCode -> Html.Attribute Msg.Msg
+placeholderFor configured fieldType code =
+    let
+        placeholder =
+            if String.isEmpty configured then
+                Placeholder.toPlaceholder fieldType code
+
+            else
+                configured
+    in
+    HtmlAttributesExtra.attributeIf (not (String.isEmpty placeholder)) (HtmlAttributes.placeholder placeholder)
+
+
+displayValue : String -> String
+displayValue value =
+    if value == Field.nullableOptionValue then
+        ""
+
+    else
+        value
 
 
 label : String -> Field.Field -> Bool -> Html.Html Msg.Msg
@@ -159,16 +212,16 @@ control time (Locale.Locale _ code) disabled key field =
 input : Time.Posix -> Maybe CountryCode.CountryCode -> Bool -> String -> Field.Field -> Html.Html Msg.Msg
 input time code disabled key field =
     let
-        renderInput fieldType properties =
+        renderInput configuredPlaceholder fieldType properties =
             Html.input
                 [ HtmlAttributes.id key
                 , HtmlAttributes.name key
                 , HtmlAttributes.disabled disabled
                 , HtmlAttributes.class (FieldType.toClass fieldType)
                 , HtmlAttributes.type_ (FieldType.toType fieldType)
-                , HtmlAttributes.value properties.value
+                , HtmlAttributes.value (displayValue properties.value)
                 , HtmlAttributes.required (properties.required == Required.Yes)
-                , HtmlAttributes.placeholder (Placeholder.toPlaceholder fieldType code)
+                , placeholderFor configuredPlaceholder fieldType code
                 , HtmlEvents.onInput <| Msg.UpdateStringField key
                 , HtmlAttributesExtra.attributeMaybe (HtmlAttributes.attribute "autocomplete") (FieldType.toAutoComplete fieldType)
                 , HtmlAttributesExtra.attributeMaybe HtmlAttributes.min (Field.getMin time field)
@@ -183,14 +236,14 @@ input time code disabled key field =
                 fieldType =
                     FieldType.StringType (FieldType.SimpleType properties.tipe)
             in
-            renderInput fieldType properties
+            renderInput properties.placeholder fieldType properties
 
         Field.StringField_ (Field.DateField properties) ->
             let
                 fieldType =
                     FieldType.StringType (FieldType.DateType properties.tipe)
             in
-            renderInput fieldType properties
+            renderInput "" fieldType properties
 
         Field.IntegerField_ (Field.SimpleIntegerField properties) ->
             Html.input
@@ -228,9 +281,9 @@ textarea key field disabled =
         , HtmlAttributes.name key
         , HtmlAttributes.disabled disabled
         , HtmlAttributes.class "textarea"
-        , HtmlAttributes.value field.value
+        , HtmlAttributes.value (displayValue field.value)
         , HtmlAttributes.required (field.required == Required.Yes)
-        , HtmlAttributes.placeholder (Placeholder.toPlaceholder (FieldType.StringType (FieldType.SimpleType field.tipe)) Nothing)
+        , placeholderFor field.placeholder (FieldType.StringType (FieldType.SimpleType field.tipe)) Nothing
         , HtmlEvents.onInput <| Msg.UpdateStringField key
         ]
         []

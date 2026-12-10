@@ -76,6 +76,8 @@ type alias JsonSimpleFieldProperties =
     , hidden : Maybe Bool
     , unhiddenBy : Maybe String
     , regexValidation : List RegexValidation.RegexValidation
+    , nullableOptionLabel : Maybe String
+    , placeholder : String
     }
 
 
@@ -92,6 +94,8 @@ type alias JsonEmailFieldProperties =
     , unhiddenBy : Maybe String
     , forbiddenDomains : List EmailFormat.ForbiddenDomain
     , value : String
+    , nullableOptionLabel : Maybe String
+    , placeholder : String
     }
 
 
@@ -417,7 +421,7 @@ decoderForType fieldType =
 toField : Time.Posix -> Int -> JsonField -> ( String, Field.Field )
 toField time order field =
     case field of
-        JsonSimpleField { tipe, required, key, label, labelExtraContent, width, enabledBy, disabled, hidden, unhiddenBy, regexValidation } ->
+        JsonSimpleField { tipe, required, key, label, labelExtraContent, width, enabledBy, disabled, hidden, unhiddenBy, regexValidation, nullableOptionLabel, placeholder } ->
             ( key
             , Field.StringField_ <|
                 Field.SimpleField
@@ -433,10 +437,12 @@ toField time order field =
                     , hidden = Maybe.withDefault False hidden
                     , unhiddenBy = unhiddenBy
                     , regexValidation = regexValidation
+                    , nullableOptionLabel = nullableOptionLabel
+                    , placeholder = placeholder
                     }
             )
 
-        JsonEmailField { tipe, required, key, label, labelExtraContent, width, enabledBy, disabled, hidden, unhiddenBy, forbiddenDomains, value } ->
+        JsonEmailField { tipe, required, key, label, labelExtraContent, width, enabledBy, disabled, hidden, unhiddenBy, forbiddenDomains, value, nullableOptionLabel, placeholder } ->
             ( key
             , Field.StringField_ <|
                 Field.SimpleField
@@ -456,6 +462,8 @@ toField time order field =
                             List.map
                                 (\forbiddenDomain -> ( forbiddenDomain.domain, forbiddenDomain.message ))
                                 forbiddenDomains
+                    , nullableOptionLabel = nullableOptionLabel
+                    , placeholder = placeholder
                     }
             )
 
@@ -804,6 +812,8 @@ decoderSimpleJson tipe =
         |> DecodePipeline.optional "hidden" (Decode.map Just Decode.bool) Nothing
         |> DecodePipeline.optional "unhiddenBy" (Decode.map Just Decode.string) Nothing
         |> DecodePipeline.optional "regex_validation" (Decode.list RegexValidation.decoder) []
+        |> DecodePipeline.optional "nullableOptionLabel" (Decode.map Just Decode.string) Nothing
+        |> DecodePipeline.optional "placeholder" Decode.string ""
 
 
 decoderEmailJson : Decode.Decoder JsonEmailFieldProperties
@@ -821,6 +831,8 @@ decoderEmailJson =
         |> DecodePipeline.optional "unhiddenBy" (Decode.map Just Decode.string) Nothing
         |> DecodePipeline.optional "forbidden_domains" (Decode.list EmailFormat.decoderForbiddenDomain) []
         |> DecodePipeline.optional "value" Decode.string ""
+        |> DecodePipeline.optional "nullableOptionLabel" (Decode.map Just Decode.string) Nothing
+        |> DecodePipeline.optional "placeholder" Decode.string ""
 
 
 decoderDateJson : FieldType.DateFieldType -> Decode.Decoder JsonDateFieldProperties
