@@ -34,7 +34,6 @@
         "Form.Validate",
         "Form.Validate.StringField",
         "Form.Validate.Types",
-        "Form.View.Card",
         "Form.View.Input",
         "Form.View.Select",
         "Form.View.Radio",

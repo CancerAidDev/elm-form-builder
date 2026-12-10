@@ -46,23 +46,15 @@ ul {
   }
 }
 
-.help {
-  margin-top: .5rem;
-}
-
 .radio-card {
   display: block;
   cursor: pointer;
-  border: 1px solid #DDD5C8;
+  border: 1px solid lightgrey;
   box-shadow: none;
-}
-
-.radio-card input[type="radio"] {
-  accent-color: #176A66;
 }
 
 .radio-card.is-selected {
   border-radius:  12px;
-  border: 1px solid #176A66;
-  background:  #E8F7F2;
+  border: 1px solid blue;
+  background:  aliceblue;
 }

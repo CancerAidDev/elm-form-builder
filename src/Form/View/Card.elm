@@ -13,7 +13,6 @@ Shared by fields that offer a card-style option, e.g. the nullable ("None of the
 import Form.Msg as Msg
 import Html
 import Html.Attributes as HtmlAttributes
-import Html.Attributes.Extra as HtmlAttributesExtra
 import Html.Events as HtmlEvents
 import Html.Extra as HtmlExtra
 
@@ -50,7 +49,7 @@ card { id, name, title, description, selected, disabled, onClick } =
                         "false"
                     )
                 , HtmlEvents.onClick onClick
-                , HtmlAttributesExtra.attributeIf selected (HtmlAttributes.checked True)
+                , HtmlAttributes.checked selected
                 ]
                 []
             , Html.span [ HtmlAttributes.class "radio-card-title has-text-weight-semibold" ] [ Html.text title ]
