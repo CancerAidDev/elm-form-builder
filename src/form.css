@@ -68,3 +68,16 @@ ul {
     padding: 0.5rem 0;
   }
 }
+
+.radio-card {
+  display: block;
+  cursor: pointer;
+  border: 1px solid lightgrey;
+  box-shadow: none;
+}
+
+.radio-card.is-selected {
+  border-radius:  12px;
+  border: 1px solid blue;
+  background:  aliceblue;
+}

@@ -34,6 +34,16 @@ import Form.Validate.UrlValidator as UrlValidator
 -}
 validate : Types.Validator
 validate locale field =
+    -- The nullable option (e.g. "None of these apply") is always valid
+    if Field.getStringValue_ field == Field.nullableOptionValue then
+        Ok field
+
+    else
+        validateValue locale field
+
+
+validateValue : Types.Validator
+validateValue locale field =
     let
         requiredResult =
             Required.requiredValidator locale field

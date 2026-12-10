@@ -15,7 +15,16 @@ import Form.Locale as Locale
 
 {-| -}
 formatForSubmission : Locale.Locale -> Field.StringField -> String
-formatForSubmission (Locale.Locale _ code) field =
+formatForSubmission locale field =
+    if Field.getStringValue_ field == Field.nullableOptionValue then
+        Field.getStringValue_ field
+
+    else
+        formatValue locale field
+
+
+formatValue : Locale.Locale -> Field.StringField -> String
+formatValue (Locale.Locale _ code) field =
     let
         value =
             Field.getStringValue_ field

@@ -931,6 +931,8 @@ simpleDefault =
     , hidden = False
     , unhiddenBy = Nothing
     , regexValidation = []
+    , nullableOptionLabel = Nothing
+    , placeholder = ""
     , tipe = FieldType.Text
     , value = ""
     }
@@ -946,6 +948,8 @@ simpleDefault =
 , hidden = False
 , unhiddenBy = Nothing
 , regexValidation = []
+, nullableOptionLabel = Nothing
+, placeholder = ""
 , tipe = FieldType.Text
 , value = ""
 }`
@@ -965,6 +969,8 @@ textDefault =
 , hidden = False
 , unhiddenBy = Nothing
 , regexValidation = []
+, nullableOptionLabel = Nothing
+, placeholder = ""
 , tipe = FieldType.Email
 , value = ""
 }\`
@@ -984,6 +990,8 @@ emailDefault =
 , hidden = False
 , unhiddenBy = Nothing
 , regexValidation = []
+, nullableOptionLabel = Nothing
+, placeholder = ""
 , tipe = FieldType.Url
 , value = ""
 }`
@@ -1003,6 +1011,8 @@ urlDefault =
 , hidden = False
 , unhiddenBy = Nothing
 , regexValidation = []
+, nullableOptionLabel = Nothing
+, placeholder = ""
 , tipe = FieldType.Phone
 , value = ""
 }`
@@ -1022,6 +1032,8 @@ phoneDefault =
 , hidden = False
 , unhiddenBy = Nothing
 , regexValidation = []
+, nullableOptionLabel = Nothing
+, placeholder = ""
 , tipe = FieldType.Time
 , value = ""
 }`
@@ -1070,6 +1082,8 @@ colorDefault =
 , hidden = False
 , unhiddenBy = Nothing
 , regexValidation = []
+, nullableOptionLabel = Nothing
+, placeholder = ""
 , tipe = FieldType.TextArea
 , value = ""
 }`
@@ -1767,6 +1781,8 @@ type alias SimpleFieldProperties =
     StringFieldProperties
         { tipe : FieldType.SimpleFieldType
         , regexValidation : List RegexValidation.RegexValidation
+        , nullableOptionLabel : Maybe String
+        , placeholder : String
         }
 
 
