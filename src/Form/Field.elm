@@ -1,15 +1,16 @@
 module Form.Field exposing
-    ( Field(..), StringField(..), MultiStringField(..), BoolField(..), IntegerField(..)
-    , CommonFieldProperties, ColorFieldProperties, DateFieldProperties, SimpleFieldProperties, SelectFieldProperties, SearchableSelectFieldProperties, HttpSelectFieldProperties, HttpSearchableSelectFieldProperties, MultiSelectFieldProperties, SearchableMultiSelectFieldProperties, MultiHttpSelectFieldProperties, RadioFieldProperties, BoolFieldProperties, CheckboxFieldProperties, RadioBoolFieldProperties, RadioEnumFieldProperties, StringFieldProperties, TagFieldProperties, FieldProperties, IntegerFieldProperties, SimpleIntegerFieldProperties, LinearScaleFieldProperties
-    , ageDefault, integerDefault, linearScaleDefault, checkboxDefault, colorDefault, dateDefault, emailDefault, httpSelectDefault, searchableSelectDefault, httpSearchableSelectDefault, multiHttpSelectDefault, multiSelectDefault, phoneDefault, timeDefault, radioBoolDefault, radioDefault, radioEnumDefault, searchableMultiSelectDefault, selectDefault, tagDefault, textAreaDefault, textDefault, urlDefault
-    , integer, linearScale, checkbox, color, date, httpSelect, text, multiHttpSelect, multiSelect, radio, radioBool, radioEnum, searchableSelect, httpSearchableSelect, searchableMultiSelect, select, tag, url, phone, time, textArea, email
+    ( Field(..), StringField(..), MultiStringField(..), BoolField(..), IntegerField(..), GroupField(..)
+    , CommonFieldProperties, ColorFieldProperties, DateFieldProperties, SimpleFieldProperties, SelectFieldProperties, SearchableSelectFieldProperties, HttpSelectFieldProperties, HttpSearchableSelectFieldProperties, MultiSelectFieldProperties, SearchableMultiSelectFieldProperties, MultiHttpSelectFieldProperties, RadioFieldProperties, BoolFieldProperties, CheckboxFieldProperties, RadioBoolFieldProperties, RadioEnumFieldProperties, StringFieldProperties, TagFieldProperties, FieldProperties, IntegerFieldProperties, SimpleIntegerFieldProperties, LinearScaleFieldProperties, GroupFieldProperties, GroupCheckbox, CheckboxGroupFieldProperties
+    , ageDefault, integerDefault, linearScaleDefault, checkboxDefault, checkboxGroupDefault, colorDefault, dateDefault, emailDefault, httpSelectDefault, searchableSelectDefault, httpSearchableSelectDefault, multiHttpSelectDefault, multiSelectDefault, phoneDefault, timeDefault, radioBoolDefault, radioDefault, radioEnumDefault, searchableMultiSelectDefault, selectDefault, tagDefault, textAreaDefault, textDefault, urlDefault
+    , integer, linearScale, checkbox, checkboxGroup, color, date, httpSelect, text, multiHttpSelect, multiSelect, radio, radioBool, radioEnum, searchableSelect, httpSearchableSelect, searchableMultiSelect, select, tag, url, phone, time, textArea, email
     , setDateDefault, setDateFuture, setDateOfBirth, setDatePast, setMinDate, setMaxDate, setMinDateOffset, setMaxDateOffset, setMin, setMax, setMinScale, setMaxScale, setLeftLabel, setRightLabel, setDefault, setDirection, setDisabled, setEnabledBy, setForbiddenEmailDomains, setHidden, setIsRequired, setLabel, setLabelExtraContent, setNullableOptionLabel, setOptions, setOrder, setPlaceholder, setRegexValidation, setRemoteUrl, setSearchableOptions, setSelectablePlaceholder, setShowHexValue, setTagsInputBar, setUnhiddenBy, setValue, setWidth
     , nullableOptionValue
-    , getBoolProperties, getEnabledBy, getUnhiddenBy, getLabel, getLabelExtraContent, getIntegerValue, getOrder, getProperties, getStringType, getStringValue, getStringValue_, getParsedDateValue_, getMultiStringValue_, getType, getUrl, getMax, getMin, getDecoderForOptions
-    , resetValueToDefault, updateBoolValue, updateCheckboxValue_, updateIntegerValue, updateIntegerValue_, updateRadioBoolValue, updateRadioBoolValue_, updateRadioEnumValue, updateRadioEnumValue_, updateRemoteOptions, updateStringValue, updateParsedDateValue, updateStringDisabled, updateMultiStringOption, updateStringValue_, updateMultiStringValue_, updateShowDropdown, maybeUpdateStringValue, updateTagsInputBarValue, updateTagsValue, updateTagsValue_, updateSearchableSelectInput
+    , getBoolProperties, getCheckboxGroupTypes, getEnabledBy, getUnhiddenBy, getLabel, getLabelExtraContent, getIntegerValue, getOrder, getProperties, getStringType, getStringValue, getStringValue_, getParsedDateValue_, getMultiStringValue_, getType, getUrl, getMax, getMin, getDecoderForOptions
+    , resetValueToDefault, updateBoolValue, updateCheckboxValue_, updateCheckboxGroupValue, updateIntegerValue, updateIntegerValue_, updateRadioBoolValue, updateRadioBoolValue_, updateRadioEnumValue, updateRadioEnumValue_, updateRemoteOptions, updateStringValue, updateParsedDateValue, updateStringDisabled, updateMultiStringOption, updateStringValue_, updateMultiStringValue_, updateShowDropdown, maybeUpdateStringValue, updateTagsInputBarValue, updateTagsValue, updateTagsValue_, updateSearchableSelectInput
     , isCheckbox, isRequired, isSpanLabel
     , encode
     , dictFieldKey
+    , isCheckboxGroup
     )
 
 {-| Field type and helper functions
@@ -17,22 +18,22 @@ module Form.Field exposing
 
 # Field
 
-@docs Field, StringField, MultiStringField, BoolField, IntegerField
+@docs Field, StringField, MultiStringField, BoolField, IntegerField, GroupField
 
 
 # Properties
 
-@docs CommonFieldProperties, ColorFieldProperties, DateFieldProperties, SimpleFieldProperties, SelectFieldProperties, SearchableSelectFieldProperties, HttpSelectFieldProperties, HttpSearchableSelectFieldProperties, MultiSelectFieldProperties, SearchableMultiSelectFieldProperties, MultiHttpSelectFieldProperties, RadioFieldProperties, BoolFieldProperties, CheckboxFieldProperties, RadioBoolFieldProperties, RadioEnumFieldProperties, StringFieldProperties, TagFieldProperties, FieldProperties, IntegerFieldProperties, SimpleIntegerFieldProperties, LinearScaleFieldProperties
+@docs CommonFieldProperties, ColorFieldProperties, DateFieldProperties, SimpleFieldProperties, SelectFieldProperties, SearchableSelectFieldProperties, HttpSelectFieldProperties, HttpSearchableSelectFieldProperties, MultiSelectFieldProperties, SearchableMultiSelectFieldProperties, MultiHttpSelectFieldProperties, RadioFieldProperties, BoolFieldProperties, CheckboxFieldProperties, RadioBoolFieldProperties, RadioEnumFieldProperties, StringFieldProperties, TagFieldProperties, FieldProperties, IntegerFieldProperties, SimpleIntegerFieldProperties, LinearScaleFieldProperties, GroupFieldProperties, GroupCheckbox, CheckboxGroupFieldProperties
 
 
 # Default Properties
 
-@docs ageDefault, integerDefault, linearScaleDefault, checkboxDefault, colorDefault, dateDefault, emailDefault, httpSelectDefault, searchableSelectDefault, httpSearchableSelectDefault, multiHttpSelectDefault, multiSelectDefault, phoneDefault, timeDefault, radioBoolDefault, radioDefault, radioEnumDefault, searchableMultiSelectDefault, selectDefault, tagDefault, textAreaDefault, textDefault, urlDefault
+@docs ageDefault, integerDefault, linearScaleDefault, checkboxDefault, checkboxGroupDefault, colorDefault, dateDefault, emailDefault, httpSelectDefault, searchableSelectDefault, httpSearchableSelectDefault, multiHttpSelectDefault, multiSelectDefault, phoneDefault, timeDefault, radioBoolDefault, radioDefault, radioEnumDefault, searchableMultiSelectDefault, selectDefault, tagDefault, textAreaDefault, textDefault, urlDefault
 
 
 # Constructors
 
-@docs integer, linearScale, checkbox, color, date, httpSelect, text, multiHttpSelect, multiSelect, radio, radioBool, radioEnum, searchableSelect, httpSearchableSelect, searchableMultiSelect, select, tag, url, phone, time, textArea, email
+@docs integer, linearScale, checkbox, checkboxGroup, color, date, httpSelect, text, multiHttpSelect, multiSelect, radio, radioBool, radioEnum, searchableSelect, httpSearchableSelect, searchableMultiSelect, select, tag, url, phone, time, textArea, email
 
 
 # Construction Property Setters
@@ -44,12 +45,12 @@ module Form.Field exposing
 
 # Getters
 
-@docs getBoolProperties, getEnabledBy, getUnhiddenBy, getLabel, getLabelExtraContent, getIntegerValue, getOrder, getProperties, getStringType, getStringValue, getStringValue_, getParsedDateValue_, getMultiStringValue_, getType, getUrl, getMax, getMin, getDecoderForOptions
+@docs getBoolProperties, getCheckboxGroupTypes, getEnabledBy, getUnhiddenBy, getLabel, getLabelExtraContent, getIntegerValue, getOrder, getProperties, getStringType, getStringValue, getStringValue_, getParsedDateValue_, getMultiStringValue_, getType, getUrl, getMax, getMin, getDecoderForOptions
 
 
 # Setters
 
-@docs resetValueToDefault, updateBoolValue, updateCheckboxValue_, updateIntegerValue, updateIntegerValue_, updateRadioBoolValue, updateRadioBoolValue_, updateRadioEnumValue, updateRadioEnumValue_, updateRemoteOptions, updateStringValue, updateParsedDateValue, updateStringDisabled, updateMultiStringOption, updateStringValue_, updateMultiStringValue_, updateShowDropdown, maybeUpdateStringValue, updateTagsInputBarValue, updateTagsValue, updateTagsValue_, updateSearchableSelectInput
+@docs resetValueToDefault, updateBoolValue, updateCheckboxValue_, updateCheckboxGroupValue, updateIntegerValue, updateIntegerValue_, updateRadioBoolValue, updateRadioBoolValue_, updateRadioEnumValue, updateRadioEnumValue_, updateRemoteOptions, updateStringValue, updateParsedDateValue, updateStringDisabled, updateMultiStringOption, updateStringValue_, updateMultiStringValue_, updateShowDropdown, maybeUpdateStringValue, updateTagsInputBarValue, updateTagsValue, updateTagsValue_, updateSearchableSelectInput
 
 
 # Predicates
@@ -71,6 +72,7 @@ module Form.Field exposing
 import Form.Field.DecoderForOptions as DecoderForOptions exposing (DecoderForOptions)
 import Form.Field.Direction as Direction
 import Form.Field.FieldType as FieldType
+import Form.Field.GroupCheckboxType as GroupCheckboxType
 import Form.Field.LabelExtraContent as LabelExtraContent
 import Form.Field.Option as Option
 import Form.Field.RadioEnum as RadioEnum
@@ -372,6 +374,23 @@ checkbox =
     BoolField_ << CheckboxField
 
 
+{-| Makes a checkbox group field: several checkboxes sharing a single error message.
+
+Group builders:
+
+  - `setWidth Width.Width`
+  - `setEnabledBy String`
+  - `setOrder Int`
+  - `setDisabled`
+  - `setHidden`
+  - `setUnhiddenBy String`
+
+-}
+checkboxGroup : CheckboxGroupFieldProperties -> Field
+checkboxGroup =
+    GroupField_ << CheckboxGroupField
+
+
 {-| Makes a radio field.
 
 In addition to the common builders, the following are available:
@@ -659,37 +678,37 @@ setLabelExtraContent labelExtraContent field =
 
 
 {-| -}
-setWidth : Width.Width -> FieldProperties a -> FieldProperties a
+setWidth : Width.Width -> { a | width : Width.Width } -> { a | width : Width.Width }
 setWidth width field =
     { field | width = width }
 
 
 {-| -}
-setEnabledBy : String -> FieldProperties a -> FieldProperties a
+setEnabledBy : String -> { a | enabledBy : Maybe String } -> { a | enabledBy : Maybe String }
 setEnabledBy enabledBy field =
     { field | enabledBy = Just enabledBy }
 
 
 {-| -}
-setOrder : Int -> FieldProperties a -> FieldProperties a
+setOrder : Int -> { a | order : Int } -> { a | order : Int }
 setOrder order field =
     { field | order = order }
 
 
 {-| -}
-setDisabled : FieldProperties a -> FieldProperties a
+setDisabled : { a | disabled : Bool } -> { a | disabled : Bool }
 setDisabled field =
     { field | disabled = True }
 
 
 {-| -}
-setHidden : FieldProperties a -> FieldProperties a
+setHidden : { a | hidden : Bool } -> { a | hidden : Bool }
 setHidden field =
     { field | hidden = True }
 
 
 {-| -}
-setUnhiddenBy : String -> FieldProperties a -> FieldProperties a
+setUnhiddenBy : String -> { a | unhiddenBy : Maybe String } -> { a | unhiddenBy : Maybe String }
 setUnhiddenBy unhiddenBy field =
     { field | unhiddenBy = Just unhiddenBy }
 
@@ -1165,6 +1184,29 @@ checkboxDefault =
     }
 
 
+{-| `{ width = Width.FullSize
+, enabledBy = Nothing
+, order = 0
+, disabled = False
+, hidden = False
+, unhiddenBy = Nothing
+, checkboxes = []
+, requiredMessage = Nothing
+}`
+-}
+checkboxGroupDefault : CheckboxGroupFieldProperties
+checkboxGroupDefault =
+    { width = Width.FullSize
+    , enabledBy = Nothing
+    , order = 0
+    , disabled = False
+    , hidden = False
+    , unhiddenBy = Nothing
+    , checkboxes = []
+    , requiredMessage = Nothing
+    }
+
+
 {-| `{ required = Required.No
 , label = ""
 , labelExtraContent = Nothing
@@ -1626,6 +1668,7 @@ type Field
     | MultiStringField_ MultiStringField
     | BoolField_ BoolField
     | IntegerField_ IntegerField
+    | GroupField_ GroupField
 
 
 {-| -}
@@ -1645,6 +1688,11 @@ type BoolField
     = CheckboxField CheckboxFieldProperties
     | RadioBoolField RadioBoolFieldProperties
     | RadioEnumField RadioEnumFieldProperties
+
+
+{-| -}
+type GroupField
+    = CheckboxGroupField CheckboxGroupFieldProperties
 
 
 {-| -}
@@ -1674,6 +1722,37 @@ type alias FieldProperties a =
         , hidden : Bool
         , unhiddenBy : Maybe String
     }
+
+
+{-| Base properties shared by every group field. Unlike `FieldProperties`, a group has no
+`required`, `label` or `labelExtraContent` of its own.
+-}
+type alias GroupFieldProperties a =
+    { a
+        | width : Width.Width
+        , enabledBy : Maybe String
+        , order : Int
+        , disabled : Bool
+        , hidden : Bool
+        , unhiddenBy : Maybe String
+    }
+
+
+{-| -}
+type alias GroupCheckbox =
+    { key : String
+    , label : String
+    , required : Required.IsRequired
+    , tipe : Maybe GroupCheckboxType.GroupCheckboxType
+    , value : Bool
+    }
+
+
+{-| A group of checkboxes sharing one error message. `requiredMessage` replaces the default
+error shown when any required checkbox is unchecked.
+-}
+type alias CheckboxGroupFieldProperties =
+    GroupFieldProperties { checkboxes : List GroupCheckbox, requiredMessage : Maybe String }
 
 
 {-| -}
@@ -1873,6 +1952,28 @@ getProperties field =
 
         IntegerField_ (LinearScaleField properties) ->
             getCommonProperties properties
+
+        GroupField_ (CheckboxGroupField properties) ->
+            getGroupCommonProperties properties
+
+
+getGroupCommonProperties : CheckboxGroupFieldProperties -> CommonFieldProperties
+getGroupCommonProperties { width, enabledBy, order, disabled, hidden, unhiddenBy, checkboxes } =
+    { required =
+        if List.any (\checkbox_ -> checkbox_.required == Required.Yes) checkboxes then
+            Required.Yes
+
+        else
+            Required.No
+    , label = ""
+    , labelExtraContent = Nothing
+    , width = width
+    , enabledBy = enabledBy
+    , order = order
+    , disabled = disabled
+    , hidden = hidden
+    , unhiddenBy = unhiddenBy
+    }
 
 
 getCommonProperties : FieldProperties a -> CommonFieldProperties
@@ -2183,6 +2284,18 @@ updateSearchableSelectInput input_ field =
             field
 
 
+{-| The types set on the checkboxes of a checkbox group, in order. Empty for any other field.
+-}
+getCheckboxGroupTypes : Field -> List GroupCheckboxType.GroupCheckboxType
+getCheckboxGroupTypes field =
+    case field of
+        GroupField_ (CheckboxGroupField { checkboxes }) ->
+            List.filterMap .tipe checkboxes
+
+        _ ->
+            []
+
+
 {-| -}
 getBoolProperties : Field -> Maybe Bool
 getBoolProperties field =
@@ -2252,6 +2365,9 @@ resetValueToDefault field =
         IntegerField_ (LinearScaleField properties) ->
             IntegerField_ (LinearScaleField { properties | value = linearScaleDefault.value })
 
+        GroupField_ (CheckboxGroupField properties) ->
+            GroupField_ (CheckboxGroupField { properties | checkboxes = List.map (\checkbox_ -> { checkbox_ | value = False }) properties.checkboxes })
+
 
 {-| -}
 updateBoolValue : Bool -> Field -> Field
@@ -2259,6 +2375,32 @@ updateBoolValue value field =
     case field of
         BoolField_ boolField ->
             BoolField_ <| updateCheckboxValue_ value boolField
+
+        _ ->
+            field
+
+
+{-| Sets the value of the checkbox with the given key inside a checkbox group.
+-}
+updateCheckboxGroupValue : String -> Bool -> Field -> Field
+updateCheckboxGroupValue checkboxKey value field =
+    case field of
+        GroupField_ (CheckboxGroupField properties) ->
+            GroupField_
+                (CheckboxGroupField
+                    { properties
+                        | checkboxes =
+                            List.map
+                                (\checkbox_ ->
+                                    if checkbox_.key == checkboxKey then
+                                        { checkbox_ | value = value }
+
+                                    else
+                                        checkbox_
+                                )
+                                properties.checkboxes
+                    }
+                )
 
         _ ->
             field
@@ -2553,6 +2695,17 @@ isCheckbox field =
             False
 
 
+{-| -}
+isCheckboxGroup : Field -> Bool
+isCheckboxGroup field =
+    case field of
+        GroupField_ (CheckboxGroupField _) ->
+            True
+
+        _ ->
+            False
+
+
 {-| Span label for fields were the label describes a group of inputs.
 Labels can only reference labelable elements e.g. inputs, not divs.
 -}
@@ -2596,6 +2749,9 @@ getType field =
 
         IntegerField_ (LinearScaleField _) ->
             FieldType.IntegerType FieldType.LinearScale
+
+        GroupField_ (CheckboxGroupField _) ->
+            FieldType.GroupType FieldType.CheckboxGroup
 
 
 {-| -}
@@ -2749,6 +2905,9 @@ encode field =
 
         IntegerField_ (LinearScaleField { value }) ->
             EncodeExtra.maybe Encode.int value
+
+        GroupField_ (CheckboxGroupField { checkboxes }) ->
+            Encode.object (List.map (\checkbox_ -> ( checkbox_.key, Encode.bool checkbox_.value )) checkboxes)
 
 
 {-| -}

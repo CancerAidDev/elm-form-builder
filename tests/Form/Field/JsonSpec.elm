@@ -5,6 +5,7 @@ import Expect
 import Form.Field as Field
 import Form.Field.DecoderForOptions as DecoderForOptions
 import Form.Field.FieldType as FieldType
+import Form.Field.GroupCheckboxType as GroupCheckboxType
 import Form.Field.Json as Json
 import Form.Field.Required as Required
 import Form.Field.Width as Width
@@ -703,6 +704,108 @@ suite =
                                     )
                                 )
                             )
+            , Test.test "Checkbox group field decoder" <|
+                \_ ->
+                    let
+                        json =
+                            """{
+                                "key": "terms",
+                                "type": "checkbox_group",
+                                "width": "100%",
+                                "requiredMessage": "Accept everything",
+                                "checkboxes": [
+                                    { "key": "a", "label": "A", "required": true },
+                                    { "key": "b", "label": "B", "required": false }
+                                ]
+                            }"""
+                    in
+                    Decode.decodeString decoder json
+                        |> Expect.equal
+                            (Ok
+                                ( "terms"
+                                , Field.GroupField_
+                                    (Field.CheckboxGroupField
+                                        { width = Width.FullSize
+                                        , enabledBy = Nothing
+                                        , order = order
+                                        , disabled = False
+                                        , hidden = False
+                                        , unhiddenBy = Nothing
+                                        , requiredMessage = Just "Accept everything"
+                                        , checkboxes =
+                                            [ { key = "a", label = "A", required = Required.Yes, tipe = Nothing, value = False }
+                                            , { key = "b", label = "B", required = Required.No, tipe = Nothing, value = False }
+                                            ]
+                                        }
+                                    )
+                                )
+                            )
+            , Test.test "Checkbox group field decoder without requiredMessage" <|
+                \_ ->
+                    let
+                        json =
+                            """{
+                                "key": "terms",
+                                "type": "checkbox_group",
+                                "width": "100%",
+                                "checkboxes": []
+                            }"""
+                    in
+                    Decode.decodeString decoder json
+                        |> Expect.equal
+                            (Ok
+                                ( "terms"
+                                , Field.GroupField_
+                                    (Field.CheckboxGroupField
+                                        { width = Width.FullSize
+                                        , enabledBy = Nothing
+                                        , order = order
+                                        , disabled = False
+                                        , hidden = False
+                                        , unhiddenBy = Nothing
+                                        , requiredMessage = Nothing
+                                        , checkboxes = []
+                                        }
+                                    )
+                                )
+                            )
+            , Test.test "Checkbox group field decoder reads type on checkboxes" <|
+                \_ ->
+                    Decode.decodeString decoder
+                        """{
+                            "key": "terms",
+                            "type": "checkbox_group",
+                            "width": "100%",
+                            "checkboxes": [
+                                { "key": "a", "label": "A", "required": true, "type": "privacy_policy" },
+                                { "key": "b", "label": "B", "required": false }
+                            ]
+                        }"""
+                        |> Result.map
+                            (\( _, field ) ->
+                                case field of
+                                    Field.GroupField_ (Field.CheckboxGroupField { checkboxes }) ->
+                                        List.map .tipe checkboxes
+
+                                    _ ->
+                                        []
+                            )
+                        |> Expect.equal (Ok [ Just GroupCheckboxType.PrivacyPolicy, Nothing ])
+            , Test.test "Checkbox group field decoder rejects an unknown type" <|
+                \_ ->
+                    Decode.decodeString decoder
+                        """{
+                            "key": "terms",
+                            "type": "checkbox_group",
+                            "width": "100%",
+                            "checkboxes": [ { "key": "a", "label": "A", "required": true, "type": "nope" } ]
+                        }"""
+                        |> Expect.err
+            , Test.test "Checkbox group field decoder with missing checkboxes" <|
+                \_ ->
+                    Decode.decodeString decoder
+                        """{ "key": "terms", "type": "checkbox_group", "width": "100%" }"""
+                        |> Expect.err
             , Test.test "Checkbox field decoder with missing field" <|
                 \_ ->
                     let

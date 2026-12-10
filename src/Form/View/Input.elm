@@ -119,7 +119,7 @@ displayValue value =
 
 label : String -> Field.Field -> Bool -> Html.Html Msg.Msg
 label key field disabled =
-    HtmlExtra.viewIf (not (Field.isCheckbox field)) <|
+    HtmlExtra.viewIf (not (Field.isCheckbox field || Field.isCheckboxGroup field)) <|
         (if Field.isSpanLabel field then
             Html.span
                 [ HtmlAttributes.class "label"
@@ -194,7 +194,10 @@ control time (Locale.Locale _ code) disabled key field =
             input time Nothing disabled key field
 
         Field.BoolField_ (Field.CheckboxField properties) ->
-            checkbox key properties disabled
+            checkbox (Msg.UpdateBoolField key) properties disabled
+
+        Field.GroupField_ (Field.CheckboxGroupField properties) ->
+            checkboxGroup key properties disabled
 
         Field.BoolField_ (Field.RadioBoolField properties) ->
             Radio.radioBool key properties disabled
@@ -407,8 +410,19 @@ phone time code disabled key field =
         ]
 
 
-checkbox : String -> Field.BoolFieldProperties a -> Bool -> Html.Html Msg.Msg
-checkbox key field disabled =
+checkboxGroup : String -> Field.CheckboxGroupFieldProperties -> Bool -> Html.Html Msg.Msg
+checkboxGroup key properties disabled =
+    Html.div [ HtmlAttributes.class "checkbox-group" ]
+        (List.map
+            (\groupCheckbox ->
+                checkbox (Msg.UpdateCheckboxGroupField key groupCheckbox.key) groupCheckbox disabled
+            )
+            properties.checkboxes
+        )
+
+
+checkbox : (Bool -> Msg.Msg) -> { a | label : String, value : Bool } -> Bool -> Html.Html Msg.Msg
+checkbox toMsg field disabled =
     let
         toggledValue =
             not field.value
@@ -420,7 +434,7 @@ checkbox key field disabled =
                 , HtmlAttributes.disabled disabled
                 , HtmlAttributes.type_ "checkbox"
                 , HtmlAttributes.checked field.value
-                , HtmlEvents.onClick <| Msg.UpdateBoolField key toggledValue
+                , HtmlEvents.onClick <| toMsg toggledValue
                 ]
                 []
             , Html.div [] (Markdown.toHtml field.label)

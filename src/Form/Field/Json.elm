@@ -13,6 +13,7 @@ import Form.Field as Field
 import Form.Field.DecoderForOptions as DecoderForOptions
 import Form.Field.Direction as Direction
 import Form.Field.FieldType as FieldType
+import Form.Field.GroupCheckboxType as GroupCheckboxType
 import Form.Field.LabelExtraContent as LabelExtraContent
 import Form.Field.Option as Option
 import Form.Field.RadioEnum as RadioEnum
@@ -40,6 +41,7 @@ type JsonField
     | JsonMultiHttpSelectField JsonMultiHttpSelectFieldProperties
     | JsonRadioField JsonRadioFieldProperties
     | JsonCheckboxField JsonCheckboxFieldProperties
+    | JsonCheckboxGroupField JsonCheckboxGroupFieldProperties
     | JsonRadioBoolField JsonRadioBoolFieldProperties
     | JsonRadioEnumField JsonRadioEnumFieldProperties
     | JsonIntegerField JsonIntegerFieldProperties
@@ -271,6 +273,18 @@ type alias JsonCheckboxFieldProperties =
     }
 
 
+type alias JsonCheckboxGroupFieldProperties =
+    { key : String
+    , width : Width.Width
+    , enabledBy : Maybe String
+    , disabled : Maybe Bool
+    , hidden : Maybe Bool
+    , unhiddenBy : Maybe String
+    , checkboxes : List Field.GroupCheckbox
+    , requiredMessage : Maybe String
+    }
+
+
 type alias JsonRadioFieldProperties =
     { required : Required.IsRequired
     , key : String
@@ -402,6 +416,9 @@ decoderForType fieldType =
         FieldType.BoolType (FieldType.CheckboxType checkboxFieldType) ->
             Decode.map JsonCheckboxField (decoderCheckboxJson checkboxFieldType)
 
+        FieldType.GroupType FieldType.CheckboxGroup ->
+            Decode.map JsonCheckboxGroupField decoderCheckboxGroupJson
+
         FieldType.BoolType FieldType.RadioBool ->
             Decode.map JsonRadioBoolField decoderRadioBoolJson
 
@@ -519,6 +536,21 @@ toField time order field =
                     , disabled = Maybe.withDefault False disabled
                     , hidden = Maybe.withDefault False hidden
                     , unhiddenBy = unhiddenBy
+                    }
+            )
+
+        JsonCheckboxGroupField { key, width, enabledBy, disabled, hidden, unhiddenBy, checkboxes, requiredMessage } ->
+            ( key
+            , Field.GroupField_ <|
+                Field.CheckboxGroupField
+                    { width = width
+                    , enabledBy = enabledBy
+                    , order = order
+                    , disabled = Maybe.withDefault False disabled
+                    , hidden = Maybe.withDefault False hidden
+                    , unhiddenBy = unhiddenBy
+                    , checkboxes = checkboxes
+                    , requiredMessage = requiredMessage
                     }
             )
 
@@ -879,6 +911,28 @@ decoderCheckboxJson tipe =
         |> DecodePipeline.optional "disabled" (Decode.map Just Decode.bool) Nothing
         |> DecodePipeline.optional "hidden" (Decode.map Just Decode.bool) Nothing
         |> DecodePipeline.optional "unhiddenBy" (Decode.map Just Decode.string) Nothing
+
+
+decoderCheckboxGroupJson : Decode.Decoder JsonCheckboxGroupFieldProperties
+decoderCheckboxGroupJson =
+    Decode.succeed JsonCheckboxGroupFieldProperties
+        |> DecodePipeline.required "key" Decode.string
+        |> DecodePipeline.required "width" Width.decoder
+        |> DecodePipeline.optional "enabledBy" (Decode.map Just Decode.string) Nothing
+        |> DecodePipeline.optional "disabled" (Decode.map Just Decode.bool) Nothing
+        |> DecodePipeline.optional "hidden" (Decode.map Just Decode.bool) Nothing
+        |> DecodePipeline.optional "unhiddenBy" (Decode.map Just Decode.string) Nothing
+        |> DecodePipeline.required "checkboxes" (Decode.list decoderGroupCheckbox)
+        |> DecodePipeline.optional "requiredMessage" (Decode.map Just Decode.string) Nothing
+
+
+decoderGroupCheckbox : Decode.Decoder Field.GroupCheckbox
+decoderGroupCheckbox =
+    Decode.succeed (\key label required tipe -> { key = key, label = label, required = required, tipe = tipe, value = False })
+        |> DecodePipeline.required "key" Decode.string
+        |> DecodePipeline.required "label" Decode.string
+        |> DecodePipeline.required "required" Required.decoder
+        |> DecodePipeline.optional "type" (Decode.map Just GroupCheckboxType.decoder) Nothing
 
 
 decoderSelectJson : Decode.Decoder JsonSelectFieldProperties
