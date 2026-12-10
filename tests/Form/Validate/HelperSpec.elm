@@ -109,6 +109,8 @@ simpleField tipe { required, value } =
         , hidden = False
         , unhiddenBy = Nothing
         , regexValidation = []
+        , nullableOptionLabel = Nothing
+        , placeholder = ""
         }
 
 
@@ -143,6 +145,8 @@ regexNonEmployeeEmailField { required, value } =
         , disabled = False
         , hidden = False
         , unhiddenBy = Nothing
+        , nullableOptionLabel = Nothing
+        , placeholder = ""
         , regexValidation =
             RegexValidation.fromSuffixConstraints <|
                 List.map
