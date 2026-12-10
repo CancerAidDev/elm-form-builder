@@ -62,7 +62,7 @@ suite =
 
                     _ ->
                         Expect.fail "expected a simple field"
-        , Test.test "selecting it stores the sentinel, typing replaces it" <|
+        , Test.test "selecting it stores the sentinel null value, typing replaces it" <|
             \_ ->
                 textRequired
                     |> select
@@ -75,13 +75,13 @@ suite =
         , Test.test "required field is valid when the option is selected" <|
             \_ ->
                 select textRequired |> Validate.isValid Locale.enAU |> Expect.equal True
-        , Test.test "format validators skip the sentinel" <|
+        , Test.test "format validators skip the sentinel null value" <|
             \_ ->
                 decodeFields (fieldsJson "email" "true")
                     |> select
                     |> Validate.isValid Locale.enAU
                     |> Expect.equal True
-        , Test.test "phone formatting leaves the sentinel alone" <|
+        , Test.test "phone formatting leaves the sentinel null value alone" <|
             \_ ->
                 decodeFields (fieldsJson "phone" "true")
                     |> select
