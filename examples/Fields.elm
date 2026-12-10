@@ -457,6 +457,16 @@ fields =
                 )
             |> FormField.httpSelect ""
         )
+    , \order ->
+        ( "nullableOptionText"
+        , FormField.textAreaDefault
+            |> FormField.setIsRequired IsRequired.Yes
+            |> FormField.setLabel "Text with a nullable option"
+            |> FormField.setOrder order
+            |> FormField.setNullableOptionLabel "None of these apply"
+            |> FormField.setPlaceholder "Type your answer here"
+            |> FormField.text
+        )
     ]
         |> List.indexedMap (\index field -> field index)
         |> Dict.fromList
