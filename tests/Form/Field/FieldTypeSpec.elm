@@ -185,6 +185,11 @@ suite =
                 Decode.decodeString FieldType.decoder json
                     |> Expect.equal
                         (Ok (FieldType.BoolType (FieldType.CheckboxType FieldType.Checkbox)))
+        , Test.test "Checkbox group field type" <|
+            \_ ->
+                Decode.decodeString FieldType.decoder "\"checkbox_group\""
+                    |> Expect.equal
+                        (Ok (FieldType.GroupType FieldType.CheckboxGroup))
         , Test.test "Checkbox consent field type" <|
             \_ ->
                 let

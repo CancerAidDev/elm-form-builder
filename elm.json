@@ -10,6 +10,7 @@
         "Form.Field.FieldType",
         "Form.Field.Json",
         "Form.Field.LabelExtraContent",
+        "Form.Field.GroupCheckboxType",
         "Form.Field.Option",
         "Form.Field.RadioBool",
         "Form.Field.RadioEnum",
