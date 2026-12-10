@@ -1,11 +1,11 @@
-module Form.View.Radio exposing (radio, radioBool, radioEnum)
+module Form.View.Radio exposing (radio, radioBool, radioCard, radioEnum)
 
 {-| View Radio Fields
 
 
 # Radio
 
-@docs radio, radioBool, radioEnum
+@docs radio, radioBool, radioCard, radioEnum
 
 -}
 
@@ -14,8 +14,10 @@ import Form.Field as Field
 import Form.Field.Direction as Direction
 import Form.Field.Option as Option
 import Form.Field.RadioBool as RadioBool
+import Form.Field.RadioCardOption as RadioCardOption
 import Form.Field.RadioEnum as RadioEnum
 import Form.Msg as Msg
+import Form.View.Card as Card
 import Html
 import Html.Attributes as HtmlAttributes
 import Html.Attributes.Extra as HtmlAttributesExtra
@@ -53,6 +55,33 @@ viewRadioOption key { default, direction, value, disabled, hidden } enabledByDis
                 []
             , optionLabel id (Maybe.withDefault option.value option.label)
             ]
+
+
+{-| Radio field where each option is a card.
+-}
+radioCard : String -> Field.RadioCardFieldProperties -> Bool -> Html.Html Msg.Msg
+radioCard key { default, value, disabled, hidden, options } enabledByDisabled =
+    HtmlExtra.viewIf (not hidden) <|
+        radioCardContainer key
+            (List.indexedMap
+                (\index option ->
+                    Html.div [ HtmlAttributes.classList [ ( "mt-4", index > 0 ) ] ]
+                        [ Card.imageCard
+                            { id = key ++ "_" ++ option.value
+                            , name = key
+                            , title = option.label
+                            , labelImg = option.labelImg
+                            , description = option.description
+                            , backgroundImage = option.backgroundImage
+                            , selectedBackgroundImage = option.selectedBackgroundImage
+                            , selected = (value == "" && default == Just option.value) || (value == option.value)
+                            , disabled = disabled || enabledByDisabled
+                            , onClick = Msg.UpdateRadioStringField key (RadioCardOption.toOption option)
+                            }
+                        ]
+                )
+                options
+            )
 
 
 {-| -}
@@ -119,10 +148,18 @@ viewRadioEnumOption key { default, value, disabled, hidden } enabledByDisabled o
             ]
 
 
+radioCardContainer : String -> List (Html.Html Msg.Msg) -> Html.Html Msg.Msg
+radioCardContainer key =
+    Html.div
+        [ HtmlAttributes.attribute "role" "radiogroup"
+        , Aria.labelledBy key
+        ]
+
+
 radioContainer : String -> List (Html.Html Msg.Msg) -> Html.Html Msg.Msg
 radioContainer key =
     Html.div
-        [ HtmlAttributes.class "control columns is-gapless is-multiline m-0"
+        [ HtmlAttributes.class "control m-0"
         , HtmlAttributes.attribute "role" "radiogroup"
         , Aria.labelledBy key
         ]

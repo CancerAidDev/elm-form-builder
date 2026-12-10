@@ -19,6 +19,7 @@ module Form.Validate.StringField exposing
 
 import Form.Field as Field
 import Form.Field.FieldType as FieldType
+import Form.Field.RadioCardOption as RadioCardOption
 import Form.Field.Required as Required
 import Form.Validate.Date as Date
 import Form.Validate.Email as Email
@@ -101,6 +102,9 @@ validateValue locale field =
 
                 Field.RadioField { options } ->
                     Options.optionsValidator options locale field
+
+                Field.RadioCardField { options } ->
+                    Options.optionsValidator (List.map RadioCardOption.toOption options) locale field
 
                 Field.ColorField _ ->
                     Ok field

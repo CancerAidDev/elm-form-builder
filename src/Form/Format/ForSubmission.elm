@@ -70,5 +70,8 @@ formatValue (Locale.Locale _ code) field =
         Field.RadioField _ ->
             value
 
+        Field.RadioCardField _ ->
+            value
+
         Field.ColorField _ ->
             value

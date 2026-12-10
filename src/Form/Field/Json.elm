@@ -16,6 +16,7 @@ import Form.Field.FieldType as FieldType
 import Form.Field.GroupCheckboxType as GroupCheckboxType
 import Form.Field.LabelExtraContent as LabelExtraContent
 import Form.Field.Option as Option
+import Form.Field.RadioCardOption as RadioCardOption
 import Form.Field.RadioEnum as RadioEnum
 import Form.Field.Required as Required
 import Form.Field.Width as Width
@@ -40,6 +41,7 @@ type JsonField
     | JsonSearchableMultiSelectField JsonSearchableMultiSelectFieldProperties
     | JsonMultiHttpSelectField JsonMultiHttpSelectFieldProperties
     | JsonRadioField JsonRadioFieldProperties
+    | JsonRadioCardField JsonRadioCardFieldProperties
     | JsonCheckboxField JsonCheckboxFieldProperties
     | JsonCheckboxGroupField JsonCheckboxGroupFieldProperties
     | JsonRadioBoolField JsonRadioBoolFieldProperties
@@ -285,6 +287,21 @@ type alias JsonCheckboxGroupFieldProperties =
     }
 
 
+type alias JsonRadioCardFieldProperties =
+    { required : Required.IsRequired
+    , key : String
+    , label : String
+    , labelExtraContent : Maybe LabelExtraContent.LabelExtraContent
+    , width : Width.Width
+    , enabledBy : Maybe String
+    , default : Maybe String
+    , options : List RadioCardOption.RadioCardOption
+    , disabled : Maybe Bool
+    , hidden : Maybe Bool
+    , unhiddenBy : Maybe String
+    }
+
+
 type alias JsonRadioFieldProperties =
     { required : Required.IsRequired
     , key : String
@@ -409,6 +426,9 @@ decoderForType fieldType =
 
         FieldType.StringType FieldType.Radio ->
             Decode.map JsonRadioField decoderRadioJson
+
+        FieldType.StringType FieldType.RadioCard ->
+            Decode.map JsonRadioCardField decoderRadioCardJson
 
         FieldType.StringType FieldType.Color ->
             Decode.map JsonColorField decoderColorJson
@@ -647,6 +667,25 @@ toField time order field =
                     , searchInput = searchInput
                     , decoderForOptions = decoderForOptions
                     , nullableOptionLabel = nullableOptionLabel
+                    }
+            )
+
+        JsonRadioCardField { required, key, label, labelExtraContent, width, default, enabledBy, options, disabled, hidden, unhiddenBy } ->
+            ( key
+            , Field.StringField_ <|
+                Field.RadioCardField
+                    { required = required
+                    , label = label
+                    , labelExtraContent = labelExtraContent
+                    , width = width
+                    , enabledBy = enabledBy
+                    , order = order
+                    , default = default
+                    , options = options
+                    , value = Maybe.withDefault "" default
+                    , disabled = Maybe.withDefault False disabled
+                    , hidden = Maybe.withDefault False hidden
+                    , unhiddenBy = unhiddenBy
                     }
             )
 
@@ -1069,6 +1108,22 @@ decoderMultiHttpSelectJson =
         |> DecodePipeline.optional "hidden" (Decode.map Just Decode.bool) Nothing
         |> DecodePipeline.optional "unhiddenBy" (Decode.map Just Decode.string) Nothing
         |> DecodePipeline.required "decoderForOptions" DecoderForOptions.decoder
+
+
+decoderRadioCardJson : Decode.Decoder JsonRadioCardFieldProperties
+decoderRadioCardJson =
+    Decode.succeed JsonRadioCardFieldProperties
+        |> DecodePipeline.required "required" Required.decoder
+        |> DecodePipeline.required "key" Decode.string
+        |> DecodePipeline.required "label" Decode.string
+        |> DecodePipeline.optional "labelExtraContent" (Decode.map Just LabelExtraContent.decoder) Nothing
+        |> DecodePipeline.required "width" Width.decoder
+        |> DecodePipeline.optional "enabledBy" (Decode.map Just Decode.string) Nothing
+        |> DecodePipeline.optional "default" (Decode.maybe Decode.string) Nothing
+        |> DecodePipeline.required "options" (Decode.list RadioCardOption.decoder)
+        |> DecodePipeline.optional "disabled" (Decode.map Just Decode.bool) Nothing
+        |> DecodePipeline.optional "hidden" (Decode.map Just Decode.bool) Nothing
+        |> DecodePipeline.optional "unhiddenBy" (Decode.map Just Decode.string) Nothing
 
 
 decoderRadioJson : Decode.Decoder JsonRadioFieldProperties
