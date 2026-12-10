@@ -33,11 +33,11 @@ card { id, name, title, description, selected, disabled, onClick } =
     Html.div [ HtmlAttributes.class "radio mt-4" ]
         [ Html.label
             [ HtmlAttributes.for id
-            , HtmlAttributes.class "card radio-card p-3"
+            , HtmlAttributes.class "card radio-card p-4"
             , HtmlAttributes.classList [ ( "is-selected", selected ) ]
             ]
             [ Html.input
-                [ HtmlAttributes.class "mx-2"
+                [ HtmlAttributes.class "mr-2"
                 , HtmlAttributes.type_ "radio"
                 , HtmlAttributes.disabled disabled
                 , HtmlAttributes.id id
