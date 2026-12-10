@@ -66,6 +66,8 @@ suite =
                                         , hidden = False
                                         , unhiddenBy = Nothing
                                         , regexValidation = []
+                                        , nullableOptionLabel = Nothing
+                                        , placeholder = ""
                                         }
                                 )
                             )
@@ -102,6 +104,8 @@ suite =
                                                 , hidden = False
                                                 , unhiddenBy = Nothing
                                                 , regexValidation = [ { pattern = regex, message = "Only letters allowed" } ]
+                                                , nullableOptionLabel = Nothing
+                                                , placeholder = ""
                                                 }
                                         )
                                     )
@@ -141,6 +145,8 @@ suite =
                                                 , hidden = False
                                                 , unhiddenBy = Nothing
                                                 , regexValidation = [ { pattern = regex, message = "Don't use company email" } ]
+                                                , nullableOptionLabel = Nothing
+                                                , placeholder = ""
                                                 }
                                         )
                                     )
@@ -1188,6 +1194,8 @@ suite =
                                             , hidden = False
                                             , unhiddenBy = Nothing
                                             , regexValidation = []
+                                            , nullableOptionLabel = Nothing
+                                            , placeholder = ""
                                             }
                                   )
                                 ]
@@ -1242,6 +1250,8 @@ suite =
                                             , hidden = False
                                             , unhiddenBy = Nothing
                                             , regexValidation = []
+                                            , nullableOptionLabel = Nothing
+                                            , placeholder = ""
                                             }
                                   )
                                 ]
@@ -1553,6 +1563,8 @@ suite =
                                             , hidden = False
                                             , unhiddenBy = Nothing
                                             , regexValidation = []
+                                            , nullableOptionLabel = Nothing
+                                            , placeholder = ""
                                             }
                                   )
                                 , ( "customDict1.name"
@@ -1570,6 +1582,8 @@ suite =
                                             , hidden = False
                                             , unhiddenBy = Nothing
                                             , regexValidation = []
+                                            , nullableOptionLabel = Nothing
+                                            , placeholder = ""
                                             }
                                   )
                                 , ( "name"
@@ -1631,6 +1645,8 @@ suite =
                                             , hidden = False
                                             , unhiddenBy = Nothing
                                             , regexValidation = []
+                                            , nullableOptionLabel = Nothing
+                                            , placeholder = ""
                                             }
                                   )
                                 , ( "customDict1.name"
@@ -1648,6 +1664,8 @@ suite =
                                             , hidden = False
                                             , unhiddenBy = Nothing
                                             , regexValidation = []
+                                            , nullableOptionLabel = Nothing
+                                            , placeholder = ""
                                             }
                                   )
                                 , ( "customDict2.customField"
@@ -1665,6 +1683,8 @@ suite =
                                             , hidden = False
                                             , unhiddenBy = Nothing
                                             , regexValidation = []
+                                            , nullableOptionLabel = Nothing
+                                            , placeholder = ""
                                             }
                                   )
                                 , ( "normalField"
