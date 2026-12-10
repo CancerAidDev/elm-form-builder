@@ -46,10 +46,6 @@ ul {
   }
 }
 
-.textarea:focus::placeholder {
-  color: transparent;
-}
-
 .help {
   margin-top: .5rem;
 }
