@@ -34,7 +34,6 @@ import Html.Attributes as HtmlAttributes
 import Html.Attributes.Extra as HtmlAttributesExtra
 import Html.Events as HtmlEvents
 import Html.Extra as HtmlExtra
-import Result.Extra as ResultExtra
 import Set
 import Time
 
@@ -51,18 +50,31 @@ view time submitted locale fields key field =
 
         maybeLabelExtraContent =
             Field.getLabelExtraContent field
+
+        errorMessage : Maybe String
+        errorMessage =
+            if submitted then
+                validationError time locale fields field
+
+            else
+                Nothing
+
+        hasError : Bool
+        hasError =
+            errorMessage /= Nothing
     in
     HtmlExtra.viewIf shown <|
         Html.div
             [ HtmlAttributes.class "form-input control"
-            , HtmlAttributes.classList [ ( "is-disabled", disabled ) ]
+            , HtmlAttributes.classList [ ( "is-disabled", disabled ), ( "has-error", hasError ) ]
+            , HtmlAttributesExtra.attributeIf hasError (HtmlAttributes.attribute "data-invalid" "true")
             , HtmlAttributes.class (Width.toStyle (Field.getProperties field).width)
             ]
             [ label key field disabled
             , HtmlExtra.viewMaybe labelExtraContent maybeLabelExtraContent
-            , control time locale disabled key field
+            , control time locale disabled hasError key field
             , nullableOption disabled key field
-            , error submitted locale fields field
+            , helpText errorMessage (Field.getHelperText field)
             ]
 
 
@@ -148,34 +160,34 @@ labelExtraContent { content, classes } =
         (Markdown.toHtml content)
 
 
-control : Time.Posix -> Locale.Locale -> Bool -> String -> Field.Field -> Html.Html Msg.Msg
-control time (Locale.Locale _ code) disabled key field =
+control : Time.Posix -> Locale.Locale -> Bool -> Bool -> String -> Field.Field -> Html.Html Msg.Msg
+control time (Locale.Locale _ code) disabled hasError key field =
     case field of
         Field.StringField_ (Field.SimpleField properties) ->
             case properties.tipe of
                 FieldType.Phone ->
-                    phone time code disabled key field
+                    phone time code disabled hasError key field
 
                 FieldType.TextArea ->
-                    textarea key properties disabled
+                    textarea key properties disabled hasError
 
                 _ ->
-                    input time (Just code) disabled key field
+                    input time (Just code) disabled hasError key field
 
         Field.StringField_ (Field.ColorField properties) ->
-            color key properties disabled
+            color key properties disabled hasError
 
         Field.StringField_ (Field.DateField _) ->
-            input time (Just code) disabled key field
+            input time (Just code) disabled hasError key field
 
         Field.StringField_ (Field.SelectField properties) ->
-            Select.select key properties disabled
+            Select.select key properties disabled hasError
 
         Field.StringField_ (Field.SearchableSelectField properties) ->
             Select.searchableSelect key properties disabled
 
         Field.StringField_ (Field.HttpSelectField properties) ->
-            Select.httpSelect key properties disabled
+            Select.httpSelect key properties disabled hasError
 
         Field.StringField_ (Field.HttpSearchableSelectField properties) ->
             Select.httpSearchableSelect key properties disabled
@@ -196,7 +208,7 @@ control time (Locale.Locale _ code) disabled key field =
             MultiSelect.multiHttpSelect key properties disabled
 
         Field.MultiStringField_ (Field.TagField _) ->
-            input time Nothing disabled key field
+            input time Nothing disabled hasError key field
 
         Field.BoolField_ (Field.CheckboxField properties) ->
             checkbox (Msg.UpdateBoolField key) properties disabled
@@ -211,14 +223,14 @@ control time (Locale.Locale _ code) disabled key field =
             Radio.radioEnum key properties disabled
 
         Field.IntegerField_ (Field.SimpleIntegerField _) ->
-            input time Nothing disabled key field
+            input time Nothing disabled hasError key field
 
         Field.IntegerField_ (Field.LinearScaleField _) ->
-            input time Nothing disabled key field
+            input time Nothing disabled hasError key field
 
 
-input : Time.Posix -> Maybe CountryCode.CountryCode -> Bool -> String -> Field.Field -> Html.Html Msg.Msg
-input time code disabled key field =
+input : Time.Posix -> Maybe CountryCode.CountryCode -> Bool -> Bool -> String -> Field.Field -> Html.Html Msg.Msg
+input time code disabled hasError key field =
     let
         renderInput configuredPlaceholder fieldType properties =
             Html.input
@@ -226,6 +238,7 @@ input time code disabled key field =
                 , HtmlAttributes.name key
                 , HtmlAttributes.disabled disabled
                 , HtmlAttributes.class (FieldType.toClass fieldType)
+                , HtmlAttributes.classList [ ( "is-danger", hasError ) ]
                 , HtmlAttributes.type_ (FieldType.toType fieldType)
                 , HtmlAttributes.value (displayValue properties.value)
                 , HtmlAttributes.required (properties.required == Required.Yes)
@@ -259,6 +272,7 @@ input time code disabled key field =
                 , HtmlAttributes.name key
                 , HtmlAttributes.disabled disabled
                 , HtmlAttributes.class "input"
+                , HtmlAttributes.classList [ ( "is-danger", hasError ) ]
                 , HtmlAttributes.type_ "number"
                 , HtmlAttributes.pattern "\\d*"
                 , HtmlAttributes.style "width" "6em"
@@ -276,19 +290,20 @@ input time code disabled key field =
             linearScale key properties disabled
 
         Field.MultiStringField_ (Field.TagField properties) ->
-            tag key properties disabled
+            tag key properties disabled hasError
 
         _ ->
             HtmlExtra.nothing
 
 
-textarea : String -> Field.SimpleFieldProperties -> Bool -> Html.Html Msg.Msg
-textarea key field disabled =
+textarea : String -> Field.SimpleFieldProperties -> Bool -> Bool -> Html.Html Msg.Msg
+textarea key field disabled hasError =
     Html.textarea
         [ HtmlAttributes.id key
         , HtmlAttributes.name key
         , HtmlAttributes.disabled disabled
         , HtmlAttributes.class "textarea"
+        , HtmlAttributes.classList [ ( "is-danger", hasError ) ]
         , HtmlAttributes.value (displayValue field.value)
         , HtmlAttributes.required (field.required == Required.Yes)
         , placeholderFor field.placeholder (FieldType.StringType (FieldType.SimpleType field.tipe)) Nothing
@@ -297,14 +312,15 @@ textarea key field disabled =
         []
 
 
-color : String -> Field.ColorFieldProperties -> Bool -> Html.Html Msg.Msg
-color key field disabled =
+color : String -> Field.ColorFieldProperties -> Bool -> Bool -> Html.Html Msg.Msg
+color key field disabled hasError =
     Html.div [ HtmlAttributes.class "is-flex is-align-items-center" ]
         [ Html.input
             [ HtmlAttributes.id key
             , HtmlAttributes.name key
             , HtmlAttributes.disabled disabled
             , HtmlAttributes.class "input"
+            , HtmlAttributes.classList [ ( "is-danger", hasError ) ]
             , HtmlAttributes.style "width" "4em"
             , HtmlAttributes.type_ "color"
             , HtmlAttributes.value field.value
@@ -351,8 +367,8 @@ linearScale key field disabled =
         )
 
 
-tag : String -> Field.TagFieldProperties -> Bool -> Html.Html Msg.Msg
-tag key field disabled =
+tag : String -> Field.TagFieldProperties -> Bool -> Bool -> Html.Html Msg.Msg
+tag key field disabled hasError =
     let
         addMsg : Msg.Msg
         addMsg =
@@ -366,6 +382,7 @@ tag key field disabled =
                     , HtmlAttributes.name key
                     , HtmlAttributes.disabled disabled
                     , HtmlAttributes.class "input"
+                    , HtmlAttributes.classList [ ( "is-danger", hasError ) ]
                     , HtmlAttributes.placeholder (Maybe.withDefault "" field.placeholder)
                     , HtmlEvents.onInput (Msg.UpdateTagInput key)
                     , LibEvents.onEnter (Msg.UpdateTags key field.inputBar True)
@@ -405,13 +422,13 @@ viewTags key tags =
         )
 
 
-phone : Time.Posix -> CountryCode.CountryCode -> Bool -> String -> Field.Field -> Html.Html Msg.Msg
-phone time code disabled key field =
+phone : Time.Posix -> CountryCode.CountryCode -> Bool -> Bool -> String -> Field.Field -> Html.Html Msg.Msg
+phone time code disabled hasError key field =
     Html.div [ HtmlAttributes.class "field mb-0 has-addons" ]
         [ Html.p [ HtmlAttributes.class "control" ]
             [ Html.span [ HtmlAttributes.class "button is-static" ] [ Html.text (Phone.phonePrefix code) ] ]
         , Html.p [ HtmlAttributes.class "control is-expanded" ]
-            [ input time (Just code) disabled key field ]
+            [ input time (Just code) disabled hasError key field ]
         ]
 
 
@@ -447,20 +464,27 @@ checkbox toMsg field disabled =
         ]
 
 
-error : Bool -> Locale.Locale -> Fields.Fields -> Field.Field -> Html.Html Msg.Msg
-error submitted locale fields field =
-    Html.p [ HtmlAttributes.class "help is-danger" ]
-        [ if submitted then
-            validateForm locale fields field
+{-| The text under the input: the error when there is one (it replaces the helper text),
+otherwise the helper text. An empty paragraph keeps the layout stable when there is neither.
+-}
+helpText : Maybe String -> Maybe String -> Html.Html Msg.Msg
+helpText errorMessage helperText =
+    case ( errorMessage, helperText ) of
+        ( Just message, _ ) ->
+            Html.p [ HtmlAttributes.class "help is-danger" ] [ Html.text message ]
 
-          else
-            HtmlExtra.nothing
-        ]
+        ( Nothing, Just helper ) ->
+            Html.p [ HtmlAttributes.class "help" ] [ Html.text helper ]
+
+        ( Nothing, Nothing ) ->
+            Html.p [ HtmlAttributes.class "help is-danger" ] []
 
 
-validateForm : Locale.Locale -> Fields.Fields -> Field.Field -> Html.Html Msg.Msg
-validateForm locale fields field =
-    Validate.validateField locale fields field
-        |> ResultExtra.unpack
-            (Html.text << Validate.errorToMessage locale)
-            (always HtmlExtra.nothing)
+validationError : Time.Posix -> Locale.Locale -> Fields.Fields -> Field.Field -> Maybe String
+validationError now locale fields field =
+    case Validate.validateField now locale fields field of
+        Err err ->
+            Just (Validate.fieldErrorToMessage locale field err)
+
+        Ok _ ->
+            Nothing

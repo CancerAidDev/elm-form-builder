@@ -3,9 +3,9 @@ module Form.Field exposing
     , CommonFieldProperties, ColorFieldProperties, DateFieldProperties, SimpleFieldProperties, SelectFieldProperties, SearchableSelectFieldProperties, HttpSelectFieldProperties, HttpSearchableSelectFieldProperties, MultiSelectFieldProperties, SearchableMultiSelectFieldProperties, MultiHttpSelectFieldProperties, RadioFieldProperties, RadioCardFieldProperties, BoolFieldProperties, CheckboxFieldProperties, RadioBoolFieldProperties, RadioEnumFieldProperties, StringFieldProperties, TagFieldProperties, FieldProperties, IntegerFieldProperties, SimpleIntegerFieldProperties, LinearScaleFieldProperties, GroupFieldProperties, GroupCheckbox, CheckboxGroupFieldProperties
     , ageDefault, integerDefault, linearScaleDefault, checkboxDefault, checkboxGroupDefault, colorDefault, dateDefault, emailDefault, httpSelectDefault, searchableSelectDefault, httpSearchableSelectDefault, multiHttpSelectDefault, multiSelectDefault, phoneDefault, timeDefault, radioBoolDefault, radioDefault, radioCardDefault, radioEnumDefault, searchableMultiSelectDefault, selectDefault, tagDefault, textAreaDefault, textDefault, urlDefault
     , integer, linearScale, checkbox, checkboxGroup, color, date, httpSelect, text, multiHttpSelect, multiSelect, radio, radioCard, radioBool, radioEnum, searchableSelect, httpSearchableSelect, searchableMultiSelect, select, tag, url, phone, time, textArea, email
-    , setDateDefault, setDateFuture, setDateOfBirth, setDatePast, setMinDate, setMaxDate, setMinDateOffset, setMaxDateOffset, setMin, setMax, setMinScale, setMaxScale, setLeftLabel, setRightLabel, setDefault, setDirection, setDisabled, setEnabledBy, setForbiddenEmailDomains, setHidden, setIsRequired, setLabel, setLabelExtraContent, setNullableOptionLabel, setOptions, setOrder, setPlaceholder, setRegexValidation, setRemoteUrl, setSearchableOptions, setSelectablePlaceholder, setShowHexValue, setTagsInputBar, setUnhiddenBy, setValue, setWidth
+    , setDateDefault, setDateFuture, setDateOfBirth, setDatePast, setMinDate, setMaxDate, setMinAge, setMaxAge, setMinDateOffset, setMaxDateOffset, setMin, setMax, setMinScale, setMaxScale, setLeftLabel, setRightLabel, setDefault, setDirection, setDisabled, setEnabledBy, setForbiddenEmailDomains, setHelperText, setHidden, setInvalidMessage, setIsRequired, setLabel, setLabelExtraContent, setNullableOptionLabel, setOptions, setOrder, setPlaceholder, setRegexValidation, setRemoteUrl, setRequiredMessage, setSearchableOptions, setSelectablePlaceholder, setShowHexValue, setTagsInputBar, setUnhiddenBy, setValue, setWidth
     , nullableOptionValue
-    , getBoolProperties, getCheckboxGroupTypes, getEnabledBy, getUnhiddenBy, getLabel, getLabelExtraContent, getIntegerValue, getOrder, getProperties, getStringType, getStringValue, getStringValue_, getParsedDateValue_, getMultiStringValue_, getType, getUrl, getMax, getMin, getDecoderForOptions
+    , getBoolProperties, getCheckboxGroupTypes, getEnabledBy, getUnhiddenBy, getHelperText, getRequiredMessage, getInvalidMessage, getLabel, getLabelExtraContent, getIntegerValue, getOrder, getProperties, getStringType, getStringValue, getStringValue_, getParsedDateValue_, getMultiStringValue_, getType, getUrl, getMax, getMin, getDecoderForOptions
     , resetValueToDefault, updateBoolValue, updateCheckboxValue_, updateCheckboxGroupValue, updateIntegerValue, updateIntegerValue_, updateRadioBoolValue, updateRadioBoolValue_, updateRadioEnumValue, updateRadioEnumValue_, updateRemoteOptions, updateStringValue, updateParsedDateValue, updateStringDisabled, updateMultiStringOption, updateStringValue_, updateMultiStringValue_, updateShowDropdown, maybeUpdateStringValue, updateTagsInputBarValue, updateTagsValue, updateTagsValue_, updateSearchableSelectInput
     , isCheckbox, isRequired, isSpanLabel
     , encode
@@ -38,14 +38,14 @@ module Form.Field exposing
 
 # Construction Property Setters
 
-@docs setDateDefault, setDateFuture, setDateOfBirth, setDatePast, setMinDate, setMaxDate, setMinDateOffset, setMaxDateOffset, setMin, setMax, setMinScale, setMaxScale, setLeftLabel, setRightLabel, setDefault, setDirection, setDisabled, setEnabledBy, setForbiddenEmailDomains, setHidden, setIsRequired, setLabel, setLabelExtraContent, setNullableOptionLabel, setOptions, setOrder, setPlaceholder, setRegexValidation, setRemoteUrl, setSearchableOptions, setSelectablePlaceholder, setShowHexValue, setTagsInputBar, setUnhiddenBy, setValue, setWidth
+@docs setDateDefault, setDateFuture, setDateOfBirth, setDatePast, setMinDate, setMaxDate, setMinAge, setMaxAge, setMinDateOffset, setMaxDateOffset, setMin, setMax, setMinScale, setMaxScale, setLeftLabel, setRightLabel, setDefault, setDirection, setDisabled, setEnabledBy, setForbiddenEmailDomains, setHelperText, setHidden, setInvalidMessage, setIsRequired, setLabel, setLabelExtraContent, setNullableOptionLabel, setOptions, setOrder, setPlaceholder, setRegexValidation, setRemoteUrl, setRequiredMessage, setSearchableOptions, setSelectablePlaceholder, setShowHexValue, setTagsInputBar, setUnhiddenBy, setValue, setWidth
 
 @docs nullableOptionValue
 
 
 # Getters
 
-@docs getBoolProperties, getCheckboxGroupTypes, getEnabledBy, getUnhiddenBy, getLabel, getLabelExtraContent, getIntegerValue, getOrder, getProperties, getStringType, getStringValue, getStringValue_, getParsedDateValue_, getMultiStringValue_, getType, getUrl, getMax, getMin, getDecoderForOptions
+@docs getBoolProperties, getCheckboxGroupTypes, getEnabledBy, getUnhiddenBy, getHelperText, getRequiredMessage, getInvalidMessage, getLabel, getLabelExtraContent, getIntegerValue, getOrder, getProperties, getStringType, getStringValue, getStringValue_, getParsedDateValue_, getMultiStringValue_, getType, getUrl, getMax, getMin, getDecoderForOptions
 
 
 # Setters
@@ -111,6 +111,8 @@ Common builders:
   - `setDisabled`
   - `setHidden`
   - `setUnhiddenBy String`
+  - `setHelperText String`
+  - `setRequiredMessage String`
 
 -}
 text : SimpleFieldProperties -> Field
@@ -135,6 +137,8 @@ Common builders:
   - `setDisabled`
   - `setHidden`
   - `setUnhiddenBy String`
+  - `setHelperText String`
+  - `setRequiredMessage String`
 
 -}
 email : SimpleFieldProperties -> Field
@@ -159,6 +163,8 @@ Common builders:
   - `setDisabled`
   - `setHidden`
   - `setUnhiddenBy String`
+  - `setHelperText String`
+  - `setRequiredMessage String`
 
 -}
 time : SimpleFieldProperties -> Field
@@ -183,6 +189,8 @@ Common builders:
   - `setDisabled`
   - `setHidden`
   - `setUnhiddenBy String`
+  - `setHelperText String`
+  - `setRequiredMessage String`
 
 -}
 color : ColorFieldProperties -> Field
@@ -207,6 +215,8 @@ Common builders:
   - `setDisabled`
   - `setHidden`
   - `setUnhiddenBy String`
+  - `setHelperText String`
+  - `setRequiredMessage String`
 
 -}
 phone : SimpleFieldProperties -> Field
@@ -231,6 +241,8 @@ Common builders:
   - `setDisabled`
   - `setHidden`
   - `setUnhiddenBy String`
+  - `setHelperText String`
+  - `setRequiredMessage String`
 
 -}
 url : SimpleFieldProperties -> Field
@@ -255,6 +267,8 @@ Common builders:
   - `setDisabled`
   - `setHidden`
   - `setUnhiddenBy String`
+  - `setHelperText String`
+  - `setRequiredMessage String`
 
 -}
 textArea : SimpleFieldProperties -> Field
@@ -267,6 +281,8 @@ textArea =
 In addition to the common builders, the following are available:
 
   - `setDateOfBirth`
+  - `setMinAge Int`
+  - `setMaxAge Int`
   - `setDateFuture`
   - `setDatePast`
   - `setDateBounds Time.Posix Time.Posix`
@@ -283,6 +299,8 @@ Common builders:
   - `setDisabled`
   - `setHidden`
   - `setUnhiddenBy String`
+  - `setHelperText String`
+  - `setRequiredMessage String`
 
 -}
 date : DateFieldProperties -> Field
@@ -303,6 +321,8 @@ Common builders:
   - `setDisabled`
   - `setHidden`
   - `setUnhiddenBy String`
+  - `setHelperText String`
+  - `setRequiredMessage String`
 
 -}
 integer : SimpleIntegerFieldProperties -> Field
@@ -323,6 +343,8 @@ Common builders:
   - `setDisabled`
   - `setHidden`
   - `setUnhiddenBy String`
+  - `setHelperText String`
+  - `setRequiredMessage String`
 
 -}
 linearScale : LinearScaleFieldProperties -> Field
@@ -348,6 +370,8 @@ Common builders:
   - `setDisabled`
   - `setHidden`
   - `setUnhiddenBy String`
+  - `setHelperText String`
+  - `setRequiredMessage String`
 
 -}
 tag : TagFieldProperties -> Field
@@ -368,6 +392,8 @@ Common builders:
   - `setDisabled`
   - `setHidden`
   - `setUnhiddenBy String`
+  - `setHelperText String`
+  - `setRequiredMessage String`
 
 -}
 checkbox : CheckboxFieldProperties -> Field
@@ -385,6 +411,8 @@ Group builders:
   - `setDisabled`
   - `setHidden`
   - `setUnhiddenBy String`
+  - `setHelperText String`
+  - `setRequiredMessage String`
 
 -}
 checkboxGroup : CheckboxGroupFieldProperties -> Field
@@ -413,6 +441,8 @@ Common builders:
   - `setDisabled`
   - `setHidden`
   - `setUnhiddenBy String`
+  - `setHelperText String`
+  - `setRequiredMessage String`
 
 -}
 radio : List Option.Option -> RadioFieldProperties -> Field
@@ -441,6 +471,8 @@ Common builders:
   - `setDisabled`
   - `setHidden`
   - `setUnhiddenBy String`
+  - `setHelperText String`
+  - `setRequiredMessage String`
 
 -}
 radioCard : List RadioCardOption.RadioCardOption -> RadioCardFieldProperties -> Field
@@ -461,6 +493,8 @@ Common builders:
   - `setDisabled`
   - `setHidden`
   - `setUnhiddenBy String`
+  - `setHelperText String`
+  - `setRequiredMessage String`
 
 -}
 radioBool : RadioBoolFieldProperties -> Field
@@ -486,6 +520,8 @@ Common builders:
   - `setDisabled`
   - `setHidden`
   - `setUnhiddenBy String`
+  - `setHelperText String`
+  - `setRequiredMessage String`
 
 -}
 radioEnum : RadioEnumFieldProperties -> Field
@@ -515,6 +551,8 @@ Common builders:
   - `setDisabled`
   - `setHidden`
   - `setUnhiddenBy String`
+  - `setHelperText String`
+  - `setRequiredMessage String`
 
 -}
 select : List Option.Option -> SelectFieldProperties {} -> Field
@@ -543,6 +581,8 @@ Common builders:
   - `setDisabled`
   - `setHidden`
   - `setUnhiddenBy String`
+  - `setHelperText String`
+  - `setRequiredMessage String`
 
 -}
 httpSelect : String -> HttpSelectFieldProperties -> Field
@@ -570,6 +610,8 @@ Common builders:
   - `setDisabled`
   - `setHidden`
   - `setUnhiddenBy String`
+  - `setHelperText String`
+  - `setRequiredMessage String`
 
 -}
 searchableSelect : SearchableSelectFieldProperties -> Field
@@ -598,6 +640,8 @@ Common builders:
   - `setDisabled`
   - `setHidden`
   - `setUnhiddenBy String`
+  - `setHelperText String`
+  - `setRequiredMessage String`
 
 -}
 httpSearchableSelect : String -> HttpSearchableSelectFieldProperties -> Field
@@ -625,6 +669,8 @@ Common builders:
   - `setDisabled`
   - `setHidden`
   - `setUnhiddenBy String`
+  - `setHelperText String`
+  - `setRequiredMessage String`
 
 -}
 multiSelect : List Option.Option -> MultiSelectFieldProperties {} -> Field
@@ -651,6 +697,8 @@ Common builders:
   - `setDisabled`
   - `setHidden`
   - `setUnhiddenBy String`
+  - `setHelperText String`
+  - `setRequiredMessage String`
 
 -}
 searchableMultiSelect : SearchableMultiSelectFieldProperties -> Field
@@ -677,6 +725,8 @@ Common builders:
   - `setDisabled`
   - `setHidden`
   - `setUnhiddenBy String`
+  - `setHelperText String`
+  - `setRequiredMessage String`
 
 -}
 multiHttpSelect : String -> MultiHttpSelectFieldProperties -> Field
@@ -734,6 +784,28 @@ setDisabled field =
 setHidden : { a | hidden : Bool } -> { a | hidden : Bool }
 setHidden field =
     { field | hidden = True }
+
+
+{-| Text shown under the input while it has no error. An error replaces it.
+-}
+setHelperText : String -> { a | helperText : Maybe String } -> { a | helperText : Maybe String }
+setHelperText helperText field =
+    { field | helperText = Just helperText }
+
+
+{-| Replaces the default message shown when a required field is empty.
+-}
+setRequiredMessage : String -> { a | requiredMessage : Maybe String } -> { a | requiredMessage : Maybe String }
+setRequiredMessage requiredMessage field =
+    { field | requiredMessage = Just requiredMessage }
+
+
+{-| Replaces the default message shown when a value is invalid (email, phone, url, date and
+dates outside the min/max). Regex validation messages are not replaced.
+-}
+setInvalidMessage : String -> { a | invalidMessage : Maybe String } -> { a | invalidMessage : Maybe String }
+setInvalidMessage invalidMessage field =
+    { field | invalidMessage = Just invalidMessage }
 
 
 {-| -}
@@ -896,6 +968,22 @@ setMinDateOffset offset ({ tipe } as field) =
     setTipe { tipe | min = Just (FieldType.DateOffset offset) } field
 
 
+{-| Requires the person to be at least this many years old today. Failing the check shows the
+field's `invalidMessage`.
+-}
+setMinAge : Int -> DateFieldProperties -> DateFieldProperties
+setMinAge years ({ tipe } as field) =
+    setTipe { tipe | max = Just (FieldType.DateMinAge years) } field
+
+
+{-| Requires the person to be no older than this many years (still this age until their next
+birthday).
+-}
+setMaxAge : Int -> DateFieldProperties -> DateFieldProperties
+setMaxAge years ({ tipe } as field) =
+    setTipe { tipe | min = Just (FieldType.DateMaxAge years) } field
+
+
 {-| Sets the max integer value.
 -}
 setMax : Int -> SimpleIntegerFieldProperties -> SimpleIntegerFieldProperties
@@ -959,6 +1047,9 @@ simpleDefault =
     , disabled = False
     , hidden = False
     , unhiddenBy = Nothing
+    , helperText = Nothing
+    , requiredMessage = Nothing
+    , invalidMessage = Nothing
     , regexValidation = []
     , nullableOptionLabel = Nothing
     , placeholder = ""
@@ -976,6 +1067,9 @@ simpleDefault =
 , disabled = False
 , hidden = False
 , unhiddenBy = Nothing
+, helperText = Nothing
+, requiredMessage = Nothing
+, invalidMessage = Nothing
 , regexValidation = []
 , nullableOptionLabel = Nothing
 , placeholder = ""
@@ -997,6 +1091,9 @@ textDefault =
 , disabled = False
 , hidden = False
 , unhiddenBy = Nothing
+, helperText = Nothing
+, requiredMessage = Nothing
+, invalidMessage = Nothing
 , regexValidation = []
 , nullableOptionLabel = Nothing
 , placeholder = ""
@@ -1018,6 +1115,9 @@ emailDefault =
 , disabled = False
 , hidden = False
 , unhiddenBy = Nothing
+, helperText = Nothing
+, requiredMessage = Nothing
+, invalidMessage = Nothing
 , regexValidation = []
 , nullableOptionLabel = Nothing
 , placeholder = ""
@@ -1039,6 +1139,9 @@ urlDefault =
 , disabled = False
 , hidden = False
 , unhiddenBy = Nothing
+, helperText = Nothing
+, requiredMessage = Nothing
+, invalidMessage = Nothing
 , regexValidation = []
 , nullableOptionLabel = Nothing
 , placeholder = ""
@@ -1060,6 +1163,9 @@ phoneDefault =
 , disabled = False
 , hidden = False
 , unhiddenBy = Nothing
+, helperText = Nothing
+, requiredMessage = Nothing
+, invalidMessage = Nothing
 , regexValidation = []
 , nullableOptionLabel = Nothing
 , placeholder = ""
@@ -1081,6 +1187,8 @@ timeDefault =
 , disabled = False
 , hidden = False
 , unhiddenBy = Nothing
+, helperText = Nothing
+, requiredMessage = Nothing
 , value = "#000000"
 , showHexValue = False
 }`
@@ -1096,6 +1204,8 @@ colorDefault =
     , disabled = False
     , hidden = False
     , unhiddenBy = Nothing
+    , helperText = Nothing
+    , requiredMessage = Nothing
     , value = "#000000"
     , showHexValue = False
     }
@@ -1110,6 +1220,9 @@ colorDefault =
 , disabled = False
 , hidden = False
 , unhiddenBy = Nothing
+, helperText = Nothing
+, requiredMessage = Nothing
+, invalidMessage = Nothing
 , regexValidation = []
 , nullableOptionLabel = Nothing
 , placeholder = ""
@@ -1131,6 +1244,9 @@ textAreaDefault =
 , disabled = False
 , hidden = False
 , unhiddenBy = Nothing
+, helperText = Nothing
+, requiredMessage = Nothing
+, invalidMessage = Nothing
 , tipe = { min = Nothing, max = Nothing }
 , value = ""
 , parsedDate = Nothing
@@ -1147,6 +1263,9 @@ dateDefault =
     , disabled = False
     , hidden = False
     , unhiddenBy = Nothing
+    , helperText = Nothing
+    , requiredMessage = Nothing
+    , invalidMessage = Nothing
     , tipe = FieldType.dateDefault
     , value = ""
     , parsedDate = Nothing
@@ -1162,6 +1281,8 @@ dateDefault =
 , disabled = False
 , hidden = False
 , unhiddenBy = Nothing
+, helperText = Nothing
+, requiredMessage = Nothing
 , value = Set.empty
 , inputBar = ""
 , placeholder = Nothing
@@ -1178,6 +1299,8 @@ tagDefault =
     , disabled = False
     , hidden = False
     , unhiddenBy = Nothing
+    , helperText = Nothing
+    , requiredMessage = Nothing
     , value = Set.empty
     , inputBar = ""
     , placeholder = Nothing
@@ -1193,6 +1316,8 @@ tagDefault =
 , disabled = False
 , hidden = False
 , unhiddenBy = Nothing
+, helperText = Nothing
+, requiredMessage = Nothing
 , value = False
 , tipe = FieldType.Checkbox
 }`
@@ -1208,6 +1333,8 @@ checkboxDefault =
     , disabled = False
     , hidden = False
     , unhiddenBy = Nothing
+    , helperText = Nothing
+    , requiredMessage = Nothing
     , value = False
     , tipe = FieldType.Checkbox
     }
@@ -1219,6 +1346,7 @@ checkboxDefault =
 , disabled = False
 , hidden = False
 , unhiddenBy = Nothing
+, helperText = Nothing
 , checkboxes = []
 , requiredMessage = Nothing
 }`
@@ -1231,6 +1359,7 @@ checkboxGroupDefault =
     , disabled = False
     , hidden = False
     , unhiddenBy = Nothing
+    , helperText = Nothing
     , checkboxes = []
     , requiredMessage = Nothing
     }
@@ -1245,6 +1374,8 @@ checkboxGroupDefault =
 , disabled = False
 , hidden = False
 , unhiddenBy = Nothing
+, helperText = Nothing
+, requiredMessage = Nothing
 , value = Nothing
 }`
 -}
@@ -1259,6 +1390,8 @@ radioBoolDefault =
     , disabled = False
     , hidden = False
     , unhiddenBy = Nothing
+    , helperText = Nothing
+    , requiredMessage = Nothing
     , value = Nothing
     }
 
@@ -1272,6 +1405,8 @@ radioBoolDefault =
 , disabled = False
 , hidden = False
 , unhiddenBy = Nothing
+, helperText = Nothing
+, requiredMessage = Nothing
 , value = Nothing
 , default = Nothing
 , options = [ RadioEnum.Yes, RadioEnum.No, RadioEnum.NA ]
@@ -1288,6 +1423,8 @@ radioEnumDefault =
     , disabled = False
     , hidden = False
     , unhiddenBy = Nothing
+    , helperText = Nothing
+    , requiredMessage = Nothing
     , value = Nothing
     , default = Nothing
     , options = [ RadioEnum.Yes, RadioEnum.No, RadioEnum.NA ]
@@ -1303,6 +1440,8 @@ radioEnumDefault =
 , disabled = False
 , hidden = False
 , unhiddenBy = Nothing
+, helperText = Nothing
+, requiredMessage = Nothing
 , value = ""
 , default = Nothing
 , options = []
@@ -1321,6 +1460,8 @@ selectDefault =
     , disabled = False
     , hidden = False
     , unhiddenBy = Nothing
+    , helperText = Nothing
+    , requiredMessage = Nothing
     , value = ""
     , default = Nothing
     , options = []
@@ -1339,6 +1480,8 @@ selectDefault =
 , disabled = False
 , hidden = False
 , unhiddenBy = Nothing
+, helperText = Nothing
+, requiredMessage = Nothing
 , value = ""
 , url = ""
 , default = Nothing
@@ -1358,6 +1501,8 @@ httpSelectDefault =
     , disabled = False
     , hidden = False
     , unhiddenBy = Nothing
+    , helperText = Nothing
+    , requiredMessage = Nothing
     , value = ""
     , url = ""
     , default = Nothing
@@ -1378,6 +1523,8 @@ httpSelectDefault =
 , disabled = False
 , hidden = False
 , unhiddenBy = Nothing
+, helperText = Nothing
+, requiredMessage = Nothing
 , value = Set.empty
 , options = []
 , placeholder = ""
@@ -1395,6 +1542,8 @@ multiSelectDefault =
     , disabled = False
     , hidden = False
     , unhiddenBy = Nothing
+    , helperText = Nothing
+    , requiredMessage = Nothing
     , value = Set.empty
     , options = []
     , placeholder = ""
@@ -1411,6 +1560,8 @@ multiSelectDefault =
 , disabled = False
 , hidden = False
 , unhiddenBy = Nothing
+, helperText = Nothing
+, requiredMessage = Nothing
 , value = Set.empty
 , options = []
 , placeholder = ""
@@ -1430,6 +1581,8 @@ searchableSelectDefault =
     , disabled = False
     , hidden = False
     , unhiddenBy = Nothing
+    , helperText = Nothing
+    , requiredMessage = Nothing
     , value = ""
     , default = Nothing
     , options = []
@@ -1450,6 +1603,8 @@ searchableSelectDefault =
 , disabled = False
 , hidden = False
 , unhiddenBy = Nothing
+, helperText = Nothing
+, requiredMessage = Nothing
 , value = ""
 , url = ""
 , default = Nothing
@@ -1471,6 +1626,8 @@ httpSearchableSelectDefault =
     , disabled = False
     , hidden = False
     , unhiddenBy = Nothing
+    , helperText = Nothing
+    , requiredMessage = Nothing
     , value = ""
     , url = ""
     , default = Nothing
@@ -1493,6 +1650,8 @@ httpSearchableSelectDefault =
 , disabled = False
 , hidden = False
 , unhiddenBy = Nothing
+, helperText = Nothing
+, requiredMessage = Nothing
 , value = Set.empty
 , options = []
 , placeholder = ""
@@ -1512,6 +1671,8 @@ searchableMultiSelectDefault =
     , disabled = False
     , hidden = False
     , unhiddenBy = Nothing
+    , helperText = Nothing
+    , requiredMessage = Nothing
     , value = Set.empty
     , options = []
     , placeholder = ""
@@ -1530,6 +1691,8 @@ searchableMultiSelectDefault =
 , disabled = False
 , hidden = False
 , unhiddenBy = Nothing
+, helperText = Nothing
+, requiredMessage = Nothing
 , value = Set.empty
 , options = RemoteData.NotAsked
 , placeholder = ""
@@ -1548,6 +1711,8 @@ multiHttpSelectDefault =
     , disabled = False
     , hidden = False
     , unhiddenBy = Nothing
+    , helperText = Nothing
+    , requiredMessage = Nothing
     , value = Set.empty
     , options = RemoteData.NotAsked
     , placeholder = ""
@@ -1566,6 +1731,8 @@ multiHttpSelectDefault =
 , disabled = False
 , hidden = False
 , unhiddenBy = Nothing
+, helperText = Nothing
+, requiredMessage = Nothing
 , value = ""
 , default = Nothing
 , options = []
@@ -1583,6 +1750,8 @@ radioDefault =
     , disabled = False
     , hidden = False
     , unhiddenBy = Nothing
+    , helperText = Nothing
+    , requiredMessage = Nothing
     , value = ""
     , default = Nothing
     , options = []
@@ -1602,6 +1771,8 @@ radioCardDefault =
     , disabled = False
     , hidden = False
     , unhiddenBy = Nothing
+    , helperText = Nothing
+    , requiredMessage = Nothing
     , value = ""
     , default = Nothing
     , options = []
@@ -1617,6 +1788,8 @@ radioCardDefault =
 , disabled = False
 , hidden = False
 , unhiddenBy = Nothing
+, helperText = Nothing
+, requiredMessage = Nothing
 , value = Nothing
 , min = Nothing
 , max = Nothing
@@ -1633,6 +1806,8 @@ integerDefault =
     , disabled = False
     , hidden = False
     , unhiddenBy = Nothing
+    , helperText = Nothing
+    , requiredMessage = Nothing
     , value = Nothing
     , min = Nothing
     , max = Nothing
@@ -1648,6 +1823,8 @@ integerDefault =
 , disabled = False
 , hidden = False
 , unhiddenBy = Nothing
+, helperText = Nothing
+, requiredMessage = Nothing
 , value = Nothing
 , min = Just 18
 , max = Just 99
@@ -1664,6 +1841,8 @@ ageDefault =
     , disabled = False
     , hidden = False
     , unhiddenBy = Nothing
+    , helperText = Nothing
+    , requiredMessage = Nothing
     , value = Nothing
     , min = FieldType.minAgeDefault
     , max = FieldType.maxAgeDefault
@@ -1679,6 +1858,8 @@ ageDefault =
 , disabled = False
 , hidden = False
 , unhiddenBy = Nothing
+, helperText = Nothing
+, requiredMessage = Nothing
 , value = Nothing
 , minValue = 1
 , maxValue = 5
@@ -1697,6 +1878,8 @@ linearScaleDefault =
     , disabled = False
     , hidden = False
     , unhiddenBy = Nothing
+    , helperText = Nothing
+    , requiredMessage = Nothing
     , value = Nothing
     , min = 1
     , max = 5
@@ -1769,6 +1952,8 @@ type alias FieldProperties a =
         , disabled : Bool
         , hidden : Bool
         , unhiddenBy : Maybe String
+        , helperText : Maybe String
+        , requiredMessage : Maybe String
     }
 
 
@@ -1783,6 +1968,7 @@ type alias GroupFieldProperties a =
         , disabled : Bool
         , hidden : Bool
         , unhiddenBy : Maybe String
+        , helperText : Maybe String
     }
 
 
@@ -1828,6 +2014,7 @@ type alias TagFieldProperties =
 type alias SimpleFieldProperties =
     StringFieldProperties
         { tipe : FieldType.SimpleFieldType
+        , invalidMessage : Maybe String
         , regexValidation : List RegexValidation.RegexValidation
         , nullableOptionLabel : Maybe String
         , placeholder : String
@@ -1845,6 +2032,7 @@ type alias ColorFieldProperties =
 type alias DateFieldProperties =
     StringFieldProperties
         { tipe : FieldType.DateFieldType
+        , invalidMessage : Maybe String
         , parsedDate : Maybe Time.Posix
         }
 
@@ -2011,7 +2199,7 @@ getProperties field =
 
 
 getGroupCommonProperties : CheckboxGroupFieldProperties -> CommonFieldProperties
-getGroupCommonProperties { width, enabledBy, order, disabled, hidden, unhiddenBy, checkboxes } =
+getGroupCommonProperties { width, enabledBy, order, disabled, hidden, unhiddenBy, helperText, requiredMessage, checkboxes } =
     { required =
         if List.any (\checkbox_ -> checkbox_.required == Required.Yes) checkboxes then
             Required.Yes
@@ -2026,11 +2214,13 @@ getGroupCommonProperties { width, enabledBy, order, disabled, hidden, unhiddenBy
     , disabled = disabled
     , hidden = hidden
     , unhiddenBy = unhiddenBy
+    , helperText = helperText
+    , requiredMessage = requiredMessage
     }
 
 
 getCommonProperties : FieldProperties a -> CommonFieldProperties
-getCommonProperties { required, label, labelExtraContent, width, enabledBy, order, disabled, hidden, unhiddenBy } =
+getCommonProperties { required, label, labelExtraContent, width, enabledBy, order, disabled, hidden, unhiddenBy, helperText, requiredMessage } =
     { required = required
     , label = label
     , labelExtraContent = labelExtraContent
@@ -2040,13 +2230,15 @@ getCommonProperties { required, label, labelExtraContent, width, enabledBy, orde
     , disabled = disabled
     , hidden = hidden
     , unhiddenBy = unhiddenBy
+    , helperText = helperText
+    , requiredMessage = requiredMessage
     }
 
 
 getStringProperties : StringField -> FieldProperties { value : String }
 getStringProperties field =
     case field of
-        HttpSelectField { required, label, labelExtraContent, width, enabledBy, order, value, disabled, hidden, unhiddenBy } ->
+        HttpSelectField { required, label, labelExtraContent, width, enabledBy, order, value, disabled, hidden, unhiddenBy, helperText, requiredMessage } ->
             { required = required
             , label = label
             , labelExtraContent = labelExtraContent
@@ -2057,9 +2249,11 @@ getStringProperties field =
             , disabled = disabled
             , hidden = hidden
             , unhiddenBy = unhiddenBy
+            , helperText = helperText
+            , requiredMessage = requiredMessage
             }
 
-        SimpleField { required, label, labelExtraContent, width, enabledBy, order, value, disabled, hidden, unhiddenBy } ->
+        SimpleField { required, label, labelExtraContent, width, enabledBy, order, value, disabled, hidden, unhiddenBy, helperText, requiredMessage } ->
             { required = required
             , label = label
             , labelExtraContent = labelExtraContent
@@ -2070,9 +2264,11 @@ getStringProperties field =
             , disabled = disabled
             , hidden = hidden
             , unhiddenBy = unhiddenBy
+            , helperText = helperText
+            , requiredMessage = requiredMessage
             }
 
-        DateField { required, label, labelExtraContent, width, enabledBy, order, value, disabled, hidden, unhiddenBy } ->
+        DateField { required, label, labelExtraContent, width, enabledBy, order, value, disabled, hidden, unhiddenBy, helperText, requiredMessage } ->
             { required = required
             , label = label
             , labelExtraContent = labelExtraContent
@@ -2083,9 +2279,11 @@ getStringProperties field =
             , disabled = disabled
             , hidden = hidden
             , unhiddenBy = unhiddenBy
+            , helperText = helperText
+            , requiredMessage = requiredMessage
             }
 
-        SelectField { required, label, labelExtraContent, width, enabledBy, order, value, disabled, hidden, unhiddenBy } ->
+        SelectField { required, label, labelExtraContent, width, enabledBy, order, value, disabled, hidden, unhiddenBy, helperText, requiredMessage } ->
             { required = required
             , label = label
             , labelExtraContent = labelExtraContent
@@ -2096,9 +2294,11 @@ getStringProperties field =
             , disabled = disabled
             , hidden = hidden
             , unhiddenBy = unhiddenBy
+            , helperText = helperText
+            , requiredMessage = requiredMessage
             }
 
-        SearchableSelectField { required, label, labelExtraContent, width, enabledBy, order, value, disabled, hidden, unhiddenBy } ->
+        SearchableSelectField { required, label, labelExtraContent, width, enabledBy, order, value, disabled, hidden, unhiddenBy, helperText, requiredMessage } ->
             { required = required
             , label = label
             , labelExtraContent = labelExtraContent
@@ -2109,9 +2309,11 @@ getStringProperties field =
             , disabled = disabled
             , hidden = hidden
             , unhiddenBy = unhiddenBy
+            , helperText = helperText
+            , requiredMessage = requiredMessage
             }
 
-        HttpSearchableSelectField { required, label, labelExtraContent, width, enabledBy, order, value, disabled, hidden, unhiddenBy } ->
+        HttpSearchableSelectField { required, label, labelExtraContent, width, enabledBy, order, value, disabled, hidden, unhiddenBy, helperText, requiredMessage } ->
             { required = required
             , label = label
             , labelExtraContent = labelExtraContent
@@ -2122,9 +2324,11 @@ getStringProperties field =
             , disabled = disabled
             , hidden = hidden
             , unhiddenBy = unhiddenBy
+            , helperText = helperText
+            , requiredMessage = requiredMessage
             }
 
-        RadioField { required, label, labelExtraContent, width, enabledBy, order, value, disabled, hidden, unhiddenBy } ->
+        RadioField { required, label, labelExtraContent, width, enabledBy, order, value, disabled, hidden, unhiddenBy, helperText, requiredMessage } ->
             { required = required
             , label = label
             , labelExtraContent = labelExtraContent
@@ -2135,9 +2339,11 @@ getStringProperties field =
             , disabled = disabled
             , hidden = hidden
             , unhiddenBy = unhiddenBy
+            , helperText = helperText
+            , requiredMessage = requiredMessage
             }
 
-        RadioCardField { required, label, labelExtraContent, width, enabledBy, order, value, disabled, hidden, unhiddenBy } ->
+        RadioCardField { required, label, labelExtraContent, width, enabledBy, order, value, disabled, hidden, unhiddenBy, helperText, requiredMessage } ->
             { required = required
             , label = label
             , labelExtraContent = labelExtraContent
@@ -2148,9 +2354,11 @@ getStringProperties field =
             , disabled = disabled
             , hidden = hidden
             , unhiddenBy = unhiddenBy
+            , helperText = helperText
+            , requiredMessage = requiredMessage
             }
 
-        ColorField { required, label, labelExtraContent, width, enabledBy, order, value, disabled, hidden, unhiddenBy } ->
+        ColorField { required, label, labelExtraContent, width, enabledBy, order, value, disabled, hidden, unhiddenBy, helperText, requiredMessage } ->
             { required = required
             , label = label
             , labelExtraContent = labelExtraContent
@@ -2161,6 +2369,8 @@ getStringProperties field =
             , disabled = disabled
             , hidden = hidden
             , unhiddenBy = unhiddenBy
+            , helperText = helperText
+            , requiredMessage = requiredMessage
             }
 
 
@@ -2168,7 +2378,7 @@ getStringProperties field =
 getMultiStringProperties : MultiStringField -> FieldProperties { value : Set.Set String }
 getMultiStringProperties field =
     case field of
-        MultiHttpSelectField { required, label, labelExtraContent, width, enabledBy, order, value, disabled, hidden, unhiddenBy } ->
+        MultiHttpSelectField { required, label, labelExtraContent, width, enabledBy, order, value, disabled, hidden, unhiddenBy, helperText, requiredMessage } ->
             { required = required
             , label = label
             , labelExtraContent = labelExtraContent
@@ -2179,9 +2389,11 @@ getMultiStringProperties field =
             , disabled = disabled
             , hidden = hidden
             , unhiddenBy = unhiddenBy
+            , helperText = helperText
+            , requiredMessage = requiredMessage
             }
 
-        MultiSelectField { required, label, labelExtraContent, width, enabledBy, order, value, disabled, hidden, unhiddenBy } ->
+        MultiSelectField { required, label, labelExtraContent, width, enabledBy, order, value, disabled, hidden, unhiddenBy, helperText, requiredMessage } ->
             { required = required
             , label = label
             , labelExtraContent = labelExtraContent
@@ -2192,9 +2404,11 @@ getMultiStringProperties field =
             , disabled = disabled
             , hidden = hidden
             , unhiddenBy = unhiddenBy
+            , helperText = helperText
+            , requiredMessage = requiredMessage
             }
 
-        SearchableMultiSelectField { required, label, labelExtraContent, width, enabledBy, order, value, disabled, hidden, unhiddenBy } ->
+        SearchableMultiSelectField { required, label, labelExtraContent, width, enabledBy, order, value, disabled, hidden, unhiddenBy, helperText, requiredMessage } ->
             { required = required
             , label = label
             , labelExtraContent = labelExtraContent
@@ -2205,9 +2419,11 @@ getMultiStringProperties field =
             , disabled = disabled
             , hidden = hidden
             , unhiddenBy = unhiddenBy
+            , helperText = helperText
+            , requiredMessage = requiredMessage
             }
 
-        TagField { required, label, labelExtraContent, width, enabledBy, order, value, disabled, hidden, unhiddenBy } ->
+        TagField { required, label, labelExtraContent, width, enabledBy, order, value, disabled, hidden, unhiddenBy, helperText, requiredMessage } ->
             { required = required
             , label = label
             , labelExtraContent = labelExtraContent
@@ -2218,6 +2434,8 @@ getMultiStringProperties field =
             , disabled = disabled
             , hidden = hidden
             , unhiddenBy = unhiddenBy
+            , helperText = helperText
+            , requiredMessage = requiredMessage
             }
 
 
@@ -2697,6 +2915,33 @@ getLabelExtraContent =
 getEnabledBy : Field -> Maybe String
 getEnabledBy =
     getProperties >> .enabledBy
+
+
+{-| -}
+getHelperText : Field -> Maybe String
+getHelperText =
+    getProperties >> .helperText
+
+
+{-| -}
+getRequiredMessage : Field -> Maybe String
+getRequiredMessage =
+    getProperties >> .requiredMessage
+
+
+{-| Only simple (email, phone, url...) and date fields have an invalid message.
+-}
+getInvalidMessage : StringField -> Maybe String
+getInvalidMessage field =
+    case field of
+        SimpleField { invalidMessage } ->
+            invalidMessage
+
+        DateField { invalidMessage } ->
+            invalidMessage
+
+        _ ->
+            Nothing
 
 
 {-| -}

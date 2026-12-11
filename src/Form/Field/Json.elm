@@ -24,6 +24,7 @@ import Form.Format.Email as EmailFormat
 import Form.Lib.RegexValidation as RegexValidation
 import Json.Decode as Decode
 import Json.Decode.Pipeline as DecodePipeline
+import Maybe.Extra as MaybeExtra
 import RemoteData
 import Set
 import Time
@@ -62,6 +63,8 @@ type alias JsonTagFieldProperties =
     , disabled : Maybe Bool
     , hidden : Maybe Bool
     , unhiddenBy : Maybe String
+    , helperText : Maybe String
+    , requiredMessage : Maybe String
     , placeholder : Maybe String
     , value : String
     , tags : List String
@@ -79,6 +82,9 @@ type alias JsonSimpleFieldProperties =
     , disabled : Maybe Bool
     , hidden : Maybe Bool
     , unhiddenBy : Maybe String
+    , helperText : Maybe String
+    , requiredMessage : Maybe String
+    , invalidMessage : Maybe String
     , regexValidation : List RegexValidation.RegexValidation
     , nullableOptionLabel : Maybe String
     , placeholder : String
@@ -96,6 +102,9 @@ type alias JsonEmailFieldProperties =
     , disabled : Maybe Bool
     , hidden : Maybe Bool
     , unhiddenBy : Maybe String
+    , helperText : Maybe String
+    , requiredMessage : Maybe String
+    , invalidMessage : Maybe String
     , forbiddenDomains : List EmailFormat.ForbiddenDomain
     , value : String
     , nullableOptionLabel : Maybe String
@@ -114,6 +123,11 @@ type alias JsonDateFieldProperties =
     , disabled : Maybe Bool
     , hidden : Maybe Bool
     , unhiddenBy : Maybe String
+    , helperText : Maybe String
+    , requiredMessage : Maybe String
+    , invalidMessage : Maybe String
+    , minAge : Maybe Int
+    , maxAge : Maybe Int
     }
 
 
@@ -127,6 +141,8 @@ type alias JsonColorFieldProperties =
     , disabled : Maybe Bool
     , hidden : Maybe Bool
     , unhiddenBy : Maybe String
+    , helperText : Maybe String
+    , requiredMessage : Maybe String
     , value : String
     , showHexValue : Bool
     }
@@ -144,6 +160,8 @@ type alias JsonSelectFieldProperties =
     , disabled : Maybe Bool
     , hidden : Maybe Bool
     , unhiddenBy : Maybe String
+    , helperText : Maybe String
+    , requiredMessage : Maybe String
     , placeholder : String
     , hasSelectablePlaceholder : Bool
     , nullableOptionLabel : Maybe String
@@ -162,6 +180,8 @@ type alias JsonSearchableSelectFieldProperties =
     , disabled : Maybe Bool
     , hidden : Maybe Bool
     , unhiddenBy : Maybe String
+    , helperText : Maybe String
+    , requiredMessage : Maybe String
     , placeholder : String
     , hasSelectablePlaceholder : Bool
     , showDropdown : Bool
@@ -182,6 +202,8 @@ type alias JsonHttpSelectFieldProperties =
     , disabled : Maybe Bool
     , hidden : Maybe Bool
     , unhiddenBy : Maybe String
+    , helperText : Maybe String
+    , requiredMessage : Maybe String
     , placeholder : String
     , hasSelectablePlaceholder : Bool
     , decoderForOptions : DecoderForOptions.DecoderForOptions
@@ -201,6 +223,8 @@ type alias JsonHttpSearchableSelectFieldProperties =
     , disabled : Maybe Bool
     , hidden : Maybe Bool
     , unhiddenBy : Maybe String
+    , helperText : Maybe String
+    , requiredMessage : Maybe String
     , placeholder : String
     , hasSelectablePlaceholder : Bool
     , showDropdown : Bool
@@ -223,6 +247,8 @@ type alias JsonMultiSelectFieldProperties =
     , disabled : Maybe Bool
     , hidden : Maybe Bool
     , unhiddenBy : Maybe String
+    , helperText : Maybe String
+    , requiredMessage : Maybe String
     }
 
 
@@ -239,6 +265,8 @@ type alias JsonSearchableMultiSelectFieldProperties =
     , disabled : Maybe Bool
     , hidden : Maybe Bool
     , unhiddenBy : Maybe String
+    , helperText : Maybe String
+    , requiredMessage : Maybe String
     , searchInput : String
     , searchableOptions : List Option.Option
     }
@@ -257,6 +285,8 @@ type alias JsonMultiHttpSelectFieldProperties =
     , disabled : Maybe Bool
     , hidden : Maybe Bool
     , unhiddenBy : Maybe String
+    , helperText : Maybe String
+    , requiredMessage : Maybe String
     , decoderForOptions : DecoderForOptions.DecoderForOptions
     }
 
@@ -272,6 +302,8 @@ type alias JsonCheckboxFieldProperties =
     , disabled : Maybe Bool
     , hidden : Maybe Bool
     , unhiddenBy : Maybe String
+    , helperText : Maybe String
+    , requiredMessage : Maybe String
     }
 
 
@@ -282,6 +314,7 @@ type alias JsonCheckboxGroupFieldProperties =
     , disabled : Maybe Bool
     , hidden : Maybe Bool
     , unhiddenBy : Maybe String
+    , helperText : Maybe String
     , checkboxes : List Field.GroupCheckbox
     , requiredMessage : Maybe String
     }
@@ -299,6 +332,8 @@ type alias JsonRadioCardFieldProperties =
     , disabled : Maybe Bool
     , hidden : Maybe Bool
     , unhiddenBy : Maybe String
+    , helperText : Maybe String
+    , requiredMessage : Maybe String
     }
 
 
@@ -315,6 +350,8 @@ type alias JsonRadioFieldProperties =
     , disabled : Maybe Bool
     , hidden : Maybe Bool
     , unhiddenBy : Maybe String
+    , helperText : Maybe String
+    , requiredMessage : Maybe String
     }
 
 
@@ -328,6 +365,8 @@ type alias JsonRadioBoolFieldProperties =
     , disabled : Maybe Bool
     , hidden : Maybe Bool
     , unhiddenBy : Maybe String
+    , helperText : Maybe String
+    , requiredMessage : Maybe String
     }
 
 
@@ -343,6 +382,8 @@ type alias JsonRadioEnumFieldProperties =
     , disabled : Maybe Bool
     , hidden : Maybe Bool
     , unhiddenBy : Maybe String
+    , helperText : Maybe String
+    , requiredMessage : Maybe String
     }
 
 
@@ -356,6 +397,8 @@ type alias JsonIntegerFieldProperties =
     , disabled : Maybe Bool
     , hidden : Maybe Bool
     , unhiddenBy : Maybe String
+    , helperText : Maybe String
+    , requiredMessage : Maybe String
     , min : Maybe Int
     , max : Maybe Int
     }
@@ -371,6 +414,8 @@ type alias JsonLinearScaleFieldProperties =
     , disabled : Maybe Bool
     , hidden : Maybe Bool
     , unhiddenBy : Maybe String
+    , helperText : Maybe String
+    , requiredMessage : Maybe String
     , min : Int
     , max : Int
     , leftLabel : Maybe String
@@ -458,7 +503,7 @@ decoderForType fieldType =
 toField : Time.Posix -> Int -> JsonField -> ( String, Field.Field )
 toField time order field =
     case field of
-        JsonSimpleField { tipe, required, key, label, labelExtraContent, width, enabledBy, disabled, hidden, unhiddenBy, regexValidation, nullableOptionLabel, placeholder } ->
+        JsonSimpleField { tipe, required, key, label, labelExtraContent, width, enabledBy, disabled, hidden, unhiddenBy, helperText, requiredMessage, invalidMessage, regexValidation, nullableOptionLabel, placeholder } ->
             ( key
             , Field.StringField_ <|
                 Field.SimpleField
@@ -473,13 +518,16 @@ toField time order field =
                     , disabled = Maybe.withDefault False disabled
                     , hidden = Maybe.withDefault False hidden
                     , unhiddenBy = unhiddenBy
+                    , helperText = helperText
+                    , requiredMessage = requiredMessage
+                    , invalidMessage = invalidMessage
                     , regexValidation = regexValidation
                     , nullableOptionLabel = nullableOptionLabel
                     , placeholder = placeholder
                     }
             )
 
-        JsonEmailField { tipe, required, key, label, labelExtraContent, width, enabledBy, disabled, hidden, unhiddenBy, forbiddenDomains, value, nullableOptionLabel, placeholder } ->
+        JsonEmailField { tipe, required, key, label, labelExtraContent, width, enabledBy, disabled, hidden, unhiddenBy, helperText, requiredMessage, invalidMessage, forbiddenDomains, value, nullableOptionLabel, placeholder } ->
             ( key
             , Field.StringField_ <|
                 Field.SimpleField
@@ -494,6 +542,9 @@ toField time order field =
                     , disabled = Maybe.withDefault False disabled
                     , hidden = Maybe.withDefault False hidden
                     , unhiddenBy = unhiddenBy
+                    , helperText = helperText
+                    , requiredMessage = requiredMessage
+                    , invalidMessage = invalidMessage
                     , regexValidation =
                         RegexValidation.fromSuffixConstraints <|
                             List.map
@@ -504,7 +555,15 @@ toField time order field =
                     }
             )
 
-        JsonDateField { tipe, required, key, label, labelExtraContent, width, enabledBy, disabled, hidden, unhiddenBy } ->
+        JsonDateField { tipe, required, key, label, labelExtraContent, width, enabledBy, disabled, hidden, unhiddenBy, helperText, requiredMessage, invalidMessage, minAge, maxAge } ->
+            let
+                dateType : FieldType.DateFieldType
+                dateType =
+                    { tipe
+                        | min = MaybeExtra.or (Maybe.map FieldType.DateMaxAge maxAge) tipe.min
+                        , max = MaybeExtra.or (Maybe.map FieldType.DateMinAge minAge) tipe.max
+                    }
+            in
             ( key
             , Field.StringField_ <|
                 Field.DateField
@@ -512,18 +571,21 @@ toField time order field =
                     , label = label
                     , labelExtraContent = labelExtraContent
                     , width = width
-                    , tipe = tipe
+                    , tipe = dateType
                     , enabledBy = enabledBy
                     , order = order
-                    , value = tipe.default |> Maybe.map (FieldType.dateConfigToString time) |> Maybe.withDefault ""
+                    , value = dateType.default |> Maybe.map (FieldType.dateConfigToString time) |> Maybe.withDefault ""
                     , parsedDate = Nothing
                     , disabled = Maybe.withDefault False disabled
                     , hidden = Maybe.withDefault False hidden
                     , unhiddenBy = unhiddenBy
+                    , helperText = helperText
+                    , requiredMessage = requiredMessage
+                    , invalidMessage = invalidMessage
                     }
             )
 
-        JsonColorField { required, key, label, labelExtraContent, width, enabledBy, disabled, hidden, unhiddenBy, value, showHexValue } ->
+        JsonColorField { required, key, label, labelExtraContent, width, enabledBy, disabled, hidden, unhiddenBy, helperText, requiredMessage, value, showHexValue } ->
             ( key
             , Field.StringField_ <|
                 Field.ColorField
@@ -537,11 +599,13 @@ toField time order field =
                     , disabled = Maybe.withDefault False disabled
                     , hidden = Maybe.withDefault False hidden
                     , unhiddenBy = unhiddenBy
+                    , helperText = helperText
+                    , requiredMessage = requiredMessage
                     , showHexValue = showHexValue
                     }
             )
 
-        JsonCheckboxField { tipe, required, key, label, labelExtraContent, width, enabledBy, disabled, hidden, unhiddenBy } ->
+        JsonCheckboxField { tipe, required, key, label, labelExtraContent, width, enabledBy, disabled, hidden, unhiddenBy, helperText, requiredMessage } ->
             ( key
             , Field.BoolField_ <|
                 Field.CheckboxField
@@ -556,10 +620,12 @@ toField time order field =
                     , disabled = Maybe.withDefault False disabled
                     , hidden = Maybe.withDefault False hidden
                     , unhiddenBy = unhiddenBy
+                    , helperText = helperText
+                    , requiredMessage = requiredMessage
                     }
             )
 
-        JsonCheckboxGroupField { key, width, enabledBy, disabled, hidden, unhiddenBy, checkboxes, requiredMessage } ->
+        JsonCheckboxGroupField { key, width, enabledBy, disabled, hidden, unhiddenBy, helperText, checkboxes, requiredMessage } ->
             ( key
             , Field.GroupField_ <|
                 Field.CheckboxGroupField
@@ -569,12 +635,13 @@ toField time order field =
                     , disabled = Maybe.withDefault False disabled
                     , hidden = Maybe.withDefault False hidden
                     , unhiddenBy = unhiddenBy
+                    , helperText = helperText
                     , checkboxes = checkboxes
                     , requiredMessage = requiredMessage
                     }
             )
 
-        JsonSelectField { required, key, label, labelExtraContent, width, default, enabledBy, options, disabled, hidden, unhiddenBy, placeholder, hasSelectablePlaceholder, nullableOptionLabel } ->
+        JsonSelectField { required, key, label, labelExtraContent, width, default, enabledBy, options, disabled, hidden, unhiddenBy, helperText, requiredMessage, placeholder, hasSelectablePlaceholder, nullableOptionLabel } ->
             ( key
             , Field.StringField_ <|
                 Field.SelectField
@@ -590,13 +657,15 @@ toField time order field =
                     , disabled = Maybe.withDefault False disabled
                     , hidden = Maybe.withDefault False hidden
                     , unhiddenBy = unhiddenBy
+                    , helperText = helperText
+                    , requiredMessage = requiredMessage
                     , placeholder = placeholder
                     , hasSelectablePlaceholder = hasSelectablePlaceholder
                     , nullableOptionLabel = nullableOptionLabel
                     }
             )
 
-        JsonSearchableSelectField { required, key, label, labelExtraContent, width, default, enabledBy, options, disabled, hidden, unhiddenBy, placeholder, hasSelectablePlaceholder, showDropdown, searchInput, nullableOptionLabel } ->
+        JsonSearchableSelectField { required, key, label, labelExtraContent, width, default, enabledBy, options, disabled, hidden, unhiddenBy, helperText, requiredMessage, placeholder, hasSelectablePlaceholder, showDropdown, searchInput, nullableOptionLabel } ->
             ( key
             , Field.StringField_ <|
                 Field.SearchableSelectField
@@ -612,6 +681,8 @@ toField time order field =
                     , disabled = Maybe.withDefault False disabled
                     , hidden = Maybe.withDefault False hidden
                     , unhiddenBy = unhiddenBy
+                    , helperText = helperText
+                    , requiredMessage = requiredMessage
                     , placeholder = placeholder
                     , hasSelectablePlaceholder = hasSelectablePlaceholder
                     , showDropdown = showDropdown
@@ -620,7 +691,7 @@ toField time order field =
                     }
             )
 
-        JsonHttpSelectField { required, key, label, labelExtraContent, width, default, enabledBy, url, disabled, hidden, unhiddenBy, placeholder, hasSelectablePlaceholder, decoderForOptions, nullableOptionLabel } ->
+        JsonHttpSelectField { required, key, label, labelExtraContent, width, default, enabledBy, url, disabled, hidden, unhiddenBy, helperText, requiredMessage, placeholder, hasSelectablePlaceholder, decoderForOptions, nullableOptionLabel } ->
             ( key
             , Field.StringField_ <|
                 Field.HttpSelectField
@@ -637,6 +708,8 @@ toField time order field =
                     , disabled = Maybe.withDefault False disabled
                     , hidden = Maybe.withDefault False hidden
                     , unhiddenBy = unhiddenBy
+                    , helperText = helperText
+                    , requiredMessage = requiredMessage
                     , placeholder = placeholder
                     , hasSelectablePlaceholder = hasSelectablePlaceholder
                     , decoderForOptions = decoderForOptions
@@ -644,7 +717,7 @@ toField time order field =
                     }
             )
 
-        JsonHttpSearchableSelectField { required, key, label, labelExtraContent, width, default, url, enabledBy, disabled, hidden, unhiddenBy, placeholder, hasSelectablePlaceholder, showDropdown, searchInput, decoderForOptions, nullableOptionLabel } ->
+        JsonHttpSearchableSelectField { required, key, label, labelExtraContent, width, default, url, enabledBy, disabled, hidden, unhiddenBy, helperText, requiredMessage, placeholder, hasSelectablePlaceholder, showDropdown, searchInput, decoderForOptions, nullableOptionLabel } ->
             ( key
             , Field.StringField_ <|
                 Field.HttpSearchableSelectField
@@ -661,6 +734,8 @@ toField time order field =
                     , disabled = Maybe.withDefault False disabled
                     , hidden = Maybe.withDefault False hidden
                     , unhiddenBy = unhiddenBy
+                    , helperText = helperText
+                    , requiredMessage = requiredMessage
                     , placeholder = placeholder
                     , hasSelectablePlaceholder = hasSelectablePlaceholder
                     , showDropdown = showDropdown
@@ -670,7 +745,7 @@ toField time order field =
                     }
             )
 
-        JsonRadioCardField { required, key, label, labelExtraContent, width, default, enabledBy, options, disabled, hidden, unhiddenBy } ->
+        JsonRadioCardField { required, key, label, labelExtraContent, width, default, enabledBy, options, disabled, hidden, unhiddenBy, helperText, requiredMessage } ->
             ( key
             , Field.StringField_ <|
                 Field.RadioCardField
@@ -686,10 +761,12 @@ toField time order field =
                     , disabled = Maybe.withDefault False disabled
                     , hidden = Maybe.withDefault False hidden
                     , unhiddenBy = unhiddenBy
+                    , helperText = helperText
+                    , requiredMessage = requiredMessage
                     }
             )
 
-        JsonRadioField { required, key, label, labelExtraContent, width, default, enabledBy, options, direction, disabled, hidden, unhiddenBy } ->
+        JsonRadioField { required, key, label, labelExtraContent, width, default, enabledBy, options, direction, disabled, hidden, unhiddenBy, helperText, requiredMessage } ->
             ( key
             , Field.StringField_ <|
                 Field.RadioField
@@ -706,10 +783,12 @@ toField time order field =
                     , disabled = Maybe.withDefault False disabled
                     , hidden = Maybe.withDefault False hidden
                     , unhiddenBy = unhiddenBy
+                    , helperText = helperText
+                    , requiredMessage = requiredMessage
                     }
             )
 
-        JsonIntegerField { required, key, label, labelExtraContent, width, enabledBy, disabled, hidden, unhiddenBy, min, max } ->
+        JsonIntegerField { required, key, label, labelExtraContent, width, enabledBy, disabled, hidden, unhiddenBy, helperText, requiredMessage, min, max } ->
             ( key
             , Field.IntegerField_ <|
                 Field.SimpleIntegerField
@@ -723,12 +802,14 @@ toField time order field =
                     , disabled = Maybe.withDefault False disabled
                     , hidden = Maybe.withDefault False hidden
                     , unhiddenBy = unhiddenBy
+                    , helperText = helperText
+                    , requiredMessage = requiredMessage
                     , min = min
                     , max = max
                     }
             )
 
-        JsonLinearScaleField { required, key, label, labelExtraContent, width, enabledBy, disabled, hidden, unhiddenBy, min, max, leftLabel, rightLabel } ->
+        JsonLinearScaleField { required, key, label, labelExtraContent, width, enabledBy, disabled, hidden, unhiddenBy, helperText, requiredMessage, min, max, leftLabel, rightLabel } ->
             ( key
             , Field.IntegerField_ <|
                 Field.LinearScaleField
@@ -742,6 +823,8 @@ toField time order field =
                     , disabled = Maybe.withDefault False disabled
                     , hidden = Maybe.withDefault False hidden
                     , unhiddenBy = unhiddenBy
+                    , helperText = helperText
+                    , requiredMessage = requiredMessage
                     , min = min
                     , max = max
                     , leftLabel = leftLabel
@@ -749,7 +832,7 @@ toField time order field =
                     }
             )
 
-        JsonRadioEnumField { required, key, label, labelExtraContent, width, default, enabledBy, options, disabled, hidden, unhiddenBy } ->
+        JsonRadioEnumField { required, key, label, labelExtraContent, width, default, enabledBy, options, disabled, hidden, unhiddenBy, helperText, requiredMessage } ->
             ( key
             , Field.BoolField_ <|
                 Field.RadioEnumField
@@ -765,10 +848,12 @@ toField time order field =
                     , disabled = Maybe.withDefault False disabled
                     , hidden = Maybe.withDefault False hidden
                     , unhiddenBy = unhiddenBy
+                    , helperText = helperText
+                    , requiredMessage = requiredMessage
                     }
             )
 
-        JsonRadioBoolField { required, key, label, labelExtraContent, width, enabledBy, disabled, hidden, unhiddenBy } ->
+        JsonRadioBoolField { required, key, label, labelExtraContent, width, enabledBy, disabled, hidden, unhiddenBy, helperText, requiredMessage } ->
             ( key
             , Field.BoolField_ <|
                 Field.RadioBoolField
@@ -782,10 +867,12 @@ toField time order field =
                     , disabled = Maybe.withDefault False disabled
                     , hidden = Maybe.withDefault False hidden
                     , unhiddenBy = unhiddenBy
+                    , helperText = helperText
+                    , requiredMessage = requiredMessage
                     }
             )
 
-        JsonMultiSelectField { required, key, label, labelExtraContent, width, placeholder, showDropdown, enabledBy, options, disabled, hidden, unhiddenBy } ->
+        JsonMultiSelectField { required, key, label, labelExtraContent, width, placeholder, showDropdown, enabledBy, options, disabled, hidden, unhiddenBy, helperText, requiredMessage } ->
             ( key
             , Field.MultiStringField_ <|
                 Field.MultiSelectField
@@ -802,10 +889,12 @@ toField time order field =
                     , disabled = Maybe.withDefault False disabled
                     , hidden = Maybe.withDefault False hidden
                     , unhiddenBy = unhiddenBy
+                    , helperText = helperText
+                    , requiredMessage = requiredMessage
                     }
             )
 
-        JsonSearchableMultiSelectField { required, key, label, labelExtraContent, width, placeholder, showDropdown, enabledBy, options, disabled, hidden, unhiddenBy, searchableOptions, searchInput } ->
+        JsonSearchableMultiSelectField { required, key, label, labelExtraContent, width, placeholder, showDropdown, enabledBy, options, disabled, hidden, unhiddenBy, helperText, requiredMessage, searchableOptions, searchInput } ->
             ( key
             , Field.MultiStringField_ <|
                 Field.SearchableMultiSelectField
@@ -822,12 +911,14 @@ toField time order field =
                     , disabled = Maybe.withDefault False disabled
                     , hidden = Maybe.withDefault False hidden
                     , unhiddenBy = unhiddenBy
+                    , helperText = helperText
+                    , requiredMessage = requiredMessage
                     , searchInput = searchInput
                     , searchableOptions = searchableOptions
                     }
             )
 
-        JsonMultiHttpSelectField { required, key, label, labelExtraContent, width, placeholder, showDropdown, enabledBy, url, disabled, hidden, unhiddenBy, decoderForOptions } ->
+        JsonMultiHttpSelectField { required, key, label, labelExtraContent, width, placeholder, showDropdown, enabledBy, url, disabled, hidden, unhiddenBy, helperText, requiredMessage, decoderForOptions } ->
             ( key
             , Field.MultiStringField_ <|
                 Field.MultiHttpSelectField
@@ -845,11 +936,13 @@ toField time order field =
                     , disabled = Maybe.withDefault False disabled
                     , hidden = Maybe.withDefault False hidden
                     , unhiddenBy = unhiddenBy
+                    , helperText = helperText
+                    , requiredMessage = requiredMessage
                     , decoderForOptions = decoderForOptions
                     }
             )
 
-        JsonTagField { required, key, label, labelExtraContent, width, enabledBy, disabled, hidden, unhiddenBy } ->
+        JsonTagField { required, key, label, labelExtraContent, width, enabledBy, disabled, hidden, unhiddenBy, helperText, requiredMessage } ->
             ( key
             , Field.MultiStringField_ <|
                 Field.TagField
@@ -864,6 +957,8 @@ toField time order field =
                     , disabled = Maybe.withDefault False disabled
                     , hidden = Maybe.withDefault False hidden
                     , unhiddenBy = unhiddenBy
+                    , helperText = helperText
+                    , requiredMessage = requiredMessage
                     , placeholder = Nothing
                     }
             )
@@ -882,6 +977,9 @@ decoderSimpleJson tipe =
         |> DecodePipeline.optional "disabled" (Decode.map Just Decode.bool) Nothing
         |> DecodePipeline.optional "hidden" (Decode.map Just Decode.bool) Nothing
         |> DecodePipeline.optional "unhiddenBy" (Decode.map Just Decode.string) Nothing
+        |> DecodePipeline.optional "helperText" (Decode.map Just Decode.string) Nothing
+        |> DecodePipeline.optional "requiredMessage" (Decode.map Just Decode.string) Nothing
+        |> DecodePipeline.optional "invalidMessage" (Decode.map Just Decode.string) Nothing
         |> DecodePipeline.optional "regex_validation" (Decode.list RegexValidation.decoder) []
         |> DecodePipeline.optional "nullableOptionLabel" (Decode.map Just Decode.string) Nothing
         |> DecodePipeline.optional "placeholder" Decode.string ""
@@ -900,6 +998,9 @@ decoderEmailJson =
         |> DecodePipeline.optional "disabled" (Decode.map Just Decode.bool) Nothing
         |> DecodePipeline.optional "hidden" (Decode.map Just Decode.bool) Nothing
         |> DecodePipeline.optional "unhiddenBy" (Decode.map Just Decode.string) Nothing
+        |> DecodePipeline.optional "helperText" (Decode.map Just Decode.string) Nothing
+        |> DecodePipeline.optional "requiredMessage" (Decode.map Just Decode.string) Nothing
+        |> DecodePipeline.optional "invalidMessage" (Decode.map Just Decode.string) Nothing
         |> DecodePipeline.optional "forbidden_domains" (Decode.list EmailFormat.decoderForbiddenDomain) []
         |> DecodePipeline.optional "value" Decode.string ""
         |> DecodePipeline.optional "nullableOptionLabel" (Decode.map Just Decode.string) Nothing
@@ -919,6 +1020,11 @@ decoderDateJson tipe =
         |> DecodePipeline.optional "disabled" (Decode.map Just Decode.bool) Nothing
         |> DecodePipeline.optional "hidden" (Decode.map Just Decode.bool) Nothing
         |> DecodePipeline.optional "unhiddenBy" (Decode.map Just Decode.string) Nothing
+        |> DecodePipeline.optional "helperText" (Decode.map Just Decode.string) Nothing
+        |> DecodePipeline.optional "requiredMessage" (Decode.map Just Decode.string) Nothing
+        |> DecodePipeline.optional "invalidMessage" (Decode.map Just Decode.string) Nothing
+        |> DecodePipeline.optional "minAge" (Decode.map Just Decode.int) Nothing
+        |> DecodePipeline.optional "maxAge" (Decode.map Just Decode.int) Nothing
 
 
 decoderColorJson : Decode.Decoder JsonColorFieldProperties
@@ -933,6 +1039,8 @@ decoderColorJson =
         |> DecodePipeline.optional "disabled" (Decode.map Just Decode.bool) Nothing
         |> DecodePipeline.optional "hidden" (Decode.map Just Decode.bool) Nothing
         |> DecodePipeline.optional "unhiddenBy" (Decode.map Just Decode.string) Nothing
+        |> DecodePipeline.optional "helperText" (Decode.map Just Decode.string) Nothing
+        |> DecodePipeline.optional "requiredMessage" (Decode.map Just Decode.string) Nothing
         |> DecodePipeline.optional "value" Decode.string "#000000"
         |> DecodePipeline.optional "show_hex" Decode.bool False
 
@@ -950,6 +1058,8 @@ decoderCheckboxJson tipe =
         |> DecodePipeline.optional "disabled" (Decode.map Just Decode.bool) Nothing
         |> DecodePipeline.optional "hidden" (Decode.map Just Decode.bool) Nothing
         |> DecodePipeline.optional "unhiddenBy" (Decode.map Just Decode.string) Nothing
+        |> DecodePipeline.optional "helperText" (Decode.map Just Decode.string) Nothing
+        |> DecodePipeline.optional "requiredMessage" (Decode.map Just Decode.string) Nothing
 
 
 decoderCheckboxGroupJson : Decode.Decoder JsonCheckboxGroupFieldProperties
@@ -961,6 +1071,7 @@ decoderCheckboxGroupJson =
         |> DecodePipeline.optional "disabled" (Decode.map Just Decode.bool) Nothing
         |> DecodePipeline.optional "hidden" (Decode.map Just Decode.bool) Nothing
         |> DecodePipeline.optional "unhiddenBy" (Decode.map Just Decode.string) Nothing
+        |> DecodePipeline.optional "helperText" (Decode.map Just Decode.string) Nothing
         |> DecodePipeline.required "checkboxes" (Decode.list decoderGroupCheckbox)
         |> DecodePipeline.optional "requiredMessage" (Decode.map Just Decode.string) Nothing
 
@@ -988,6 +1099,8 @@ decoderSelectJson =
         |> DecodePipeline.optional "disabled" (Decode.map Just Decode.bool) Nothing
         |> DecodePipeline.optional "hidden" (Decode.map Just Decode.bool) Nothing
         |> DecodePipeline.optional "unhiddenBy" (Decode.map Just Decode.string) Nothing
+        |> DecodePipeline.optional "helperText" (Decode.map Just Decode.string) Nothing
+        |> DecodePipeline.optional "requiredMessage" (Decode.map Just Decode.string) Nothing
         |> DecodePipeline.optional "placeholder" Decode.string ""
         |> DecodePipeline.optional "hasSelectablePlaceholder" Decode.bool True
         |> DecodePipeline.optional "nullableOptionLabel" (Decode.map Just Decode.string) Nothing
@@ -1007,6 +1120,8 @@ decoderSearchableSelectJson =
         |> DecodePipeline.optional "disabled" (Decode.map Just Decode.bool) Nothing
         |> DecodePipeline.optional "hidden" (Decode.map Just Decode.bool) Nothing
         |> DecodePipeline.optional "unhiddenBy" (Decode.map Just Decode.string) Nothing
+        |> DecodePipeline.optional "helperText" (Decode.map Just Decode.string) Nothing
+        |> DecodePipeline.optional "requiredMessage" (Decode.map Just Decode.string) Nothing
         |> DecodePipeline.optional "placeholder" Decode.string ""
         |> DecodePipeline.optional "hasSelectablePlaceholder" Decode.bool True
         |> DecodePipeline.hardcoded False
@@ -1028,6 +1143,8 @@ decoderHttpSelectJson =
         |> DecodePipeline.optional "disabled" (Decode.map Just Decode.bool) Nothing
         |> DecodePipeline.optional "hidden" (Decode.map Just Decode.bool) Nothing
         |> DecodePipeline.optional "unhiddenBy" (Decode.map Just Decode.string) Nothing
+        |> DecodePipeline.optional "helperText" (Decode.map Just Decode.string) Nothing
+        |> DecodePipeline.optional "requiredMessage" (Decode.map Just Decode.string) Nothing
         |> DecodePipeline.optional "placeholder" Decode.string ""
         |> DecodePipeline.optional "hasSelectablePlaceholder" Decode.bool True
         |> DecodePipeline.required "decoderForOptions" DecoderForOptions.decoder
@@ -1048,6 +1165,8 @@ decoderHttpSearchableSelectJson =
         |> DecodePipeline.optional "disabled" (Decode.map Just Decode.bool) Nothing
         |> DecodePipeline.optional "hidden" (Decode.map Just Decode.bool) Nothing
         |> DecodePipeline.optional "unhiddenBy" (Decode.map Just Decode.string) Nothing
+        |> DecodePipeline.optional "helperText" (Decode.map Just Decode.string) Nothing
+        |> DecodePipeline.optional "requiredMessage" (Decode.map Just Decode.string) Nothing
         |> DecodePipeline.optional "placeholder" Decode.string ""
         |> DecodePipeline.optional "hasSelectablePlaceholder" Decode.bool True
         |> DecodePipeline.hardcoded False
@@ -1071,6 +1190,8 @@ decoderMultiSelectJson =
         |> DecodePipeline.optional "disabled" (Decode.map Just Decode.bool) Nothing
         |> DecodePipeline.optional "hidden" (Decode.map Just Decode.bool) Nothing
         |> DecodePipeline.optional "unhiddenBy" (Decode.map Just Decode.string) Nothing
+        |> DecodePipeline.optional "helperText" (Decode.map Just Decode.string) Nothing
+        |> DecodePipeline.optional "requiredMessage" (Decode.map Just Decode.string) Nothing
 
 
 decoderSearchableMultiSelectJson : Decode.Decoder JsonSearchableMultiSelectFieldProperties
@@ -1088,6 +1209,8 @@ decoderSearchableMultiSelectJson =
         |> DecodePipeline.optional "disabled" (Decode.map Just Decode.bool) Nothing
         |> DecodePipeline.optional "hidden" (Decode.map Just Decode.bool) Nothing
         |> DecodePipeline.optional "unhiddenBy" (Decode.map Just Decode.string) Nothing
+        |> DecodePipeline.optional "helperText" (Decode.map Just Decode.string) Nothing
+        |> DecodePipeline.optional "requiredMessage" (Decode.map Just Decode.string) Nothing
         |> DecodePipeline.hardcoded ""
         |> DecodePipeline.required "searchableOptions" (Decode.list Option.decoder)
 
@@ -1107,6 +1230,8 @@ decoderMultiHttpSelectJson =
         |> DecodePipeline.optional "disabled" (Decode.map Just Decode.bool) Nothing
         |> DecodePipeline.optional "hidden" (Decode.map Just Decode.bool) Nothing
         |> DecodePipeline.optional "unhiddenBy" (Decode.map Just Decode.string) Nothing
+        |> DecodePipeline.optional "helperText" (Decode.map Just Decode.string) Nothing
+        |> DecodePipeline.optional "requiredMessage" (Decode.map Just Decode.string) Nothing
         |> DecodePipeline.required "decoderForOptions" DecoderForOptions.decoder
 
 
@@ -1124,6 +1249,8 @@ decoderRadioCardJson =
         |> DecodePipeline.optional "disabled" (Decode.map Just Decode.bool) Nothing
         |> DecodePipeline.optional "hidden" (Decode.map Just Decode.bool) Nothing
         |> DecodePipeline.optional "unhiddenBy" (Decode.map Just Decode.string) Nothing
+        |> DecodePipeline.optional "helperText" (Decode.map Just Decode.string) Nothing
+        |> DecodePipeline.optional "requiredMessage" (Decode.map Just Decode.string) Nothing
 
 
 decoderRadioJson : Decode.Decoder JsonRadioFieldProperties
@@ -1141,6 +1268,8 @@ decoderRadioJson =
         |> DecodePipeline.optional "disabled" (Decode.map Just Decode.bool) Nothing
         |> DecodePipeline.optional "hidden" (Decode.map Just Decode.bool) Nothing
         |> DecodePipeline.optional "unhiddenBy" (Decode.map Just Decode.string) Nothing
+        |> DecodePipeline.optional "helperText" (Decode.map Just Decode.string) Nothing
+        |> DecodePipeline.optional "requiredMessage" (Decode.map Just Decode.string) Nothing
 
 
 decoderRadioBoolJson : Decode.Decoder JsonRadioBoolFieldProperties
@@ -1155,6 +1284,8 @@ decoderRadioBoolJson =
         |> DecodePipeline.optional "disabled" (Decode.map Just Decode.bool) Nothing
         |> DecodePipeline.optional "hidden" (Decode.map Just Decode.bool) Nothing
         |> DecodePipeline.optional "unhiddenBy" (Decode.map Just Decode.string) Nothing
+        |> DecodePipeline.optional "helperText" (Decode.map Just Decode.string) Nothing
+        |> DecodePipeline.optional "requiredMessage" (Decode.map Just Decode.string) Nothing
 
 
 decoderRadioEnumJson : Decode.Decoder JsonRadioEnumFieldProperties
@@ -1171,6 +1302,8 @@ decoderRadioEnumJson =
         |> DecodePipeline.optional "disabled" (Decode.map Just Decode.bool) Nothing
         |> DecodePipeline.optional "hidden" (Decode.map Just Decode.bool) Nothing
         |> DecodePipeline.optional "unhiddenBy" (Decode.map Just Decode.string) Nothing
+        |> DecodePipeline.optional "helperText" (Decode.map Just Decode.string) Nothing
+        |> DecodePipeline.optional "requiredMessage" (Decode.map Just Decode.string) Nothing
 
 
 decoderIntegerJson : Decode.Decoder JsonIntegerFieldProperties
@@ -1185,6 +1318,8 @@ decoderIntegerJson =
         |> DecodePipeline.optional "disabled" (Decode.map Just Decode.bool) Nothing
         |> DecodePipeline.optional "hidden" (Decode.map Just Decode.bool) Nothing
         |> DecodePipeline.optional "unhiddenBy" (Decode.map Just Decode.string) Nothing
+        |> DecodePipeline.optional "helperText" (Decode.map Just Decode.string) Nothing
+        |> DecodePipeline.optional "requiredMessage" (Decode.map Just Decode.string) Nothing
         |> DecodePipeline.optional "min" (Decode.map Just Decode.int) Nothing
         |> DecodePipeline.optional "max" (Decode.map Just Decode.int) Nothing
 
@@ -1201,6 +1336,8 @@ decoderAgeJson =
         |> DecodePipeline.optional "disabled" (Decode.map Just Decode.bool) Nothing
         |> DecodePipeline.optional "hidden" (Decode.map Just Decode.bool) Nothing
         |> DecodePipeline.optional "unhiddenBy" (Decode.map Just Decode.string) Nothing
+        |> DecodePipeline.optional "helperText" (Decode.map Just Decode.string) Nothing
+        |> DecodePipeline.optional "requiredMessage" (Decode.map Just Decode.string) Nothing
         |> DecodePipeline.optional "min" (Decode.map Just Decode.int) FieldType.minAgeDefault
         |> DecodePipeline.optional "max" (Decode.map Just Decode.int) FieldType.maxAgeDefault
 
@@ -1217,6 +1354,8 @@ decoderLinearScaleJson =
         |> DecodePipeline.optional "disabled" (Decode.map Just Decode.bool) Nothing
         |> DecodePipeline.optional "hidden" (Decode.map Just Decode.bool) Nothing
         |> DecodePipeline.optional "unhiddenBy" (Decode.map Just Decode.string) Nothing
+        |> DecodePipeline.optional "helperText" (Decode.map Just Decode.string) Nothing
+        |> DecodePipeline.optional "requiredMessage" (Decode.map Just Decode.string) Nothing
         |> DecodePipeline.required "min" Decode.int
         |> DecodePipeline.required "max" Decode.int
         |> DecodePipeline.optional "leftLabel" (Decode.map Just Decode.string) Nothing
@@ -1235,6 +1374,8 @@ decoderTagJson =
         |> DecodePipeline.optional "disabled" (Decode.map Just Decode.bool) Nothing
         |> DecodePipeline.optional "hidden" (Decode.map Just Decode.bool) Nothing
         |> DecodePipeline.optional "unhiddenBy" (Decode.map Just Decode.string) Nothing
+        |> DecodePipeline.optional "helperText" (Decode.map Just Decode.string) Nothing
+        |> DecodePipeline.optional "requiredMessage" (Decode.map Just Decode.string) Nothing
         |> DecodePipeline.optional "placeholder" (Decode.map Just Decode.string) Nothing
         |> DecodePipeline.required "inputBar" Decode.string
         |> DecodePipeline.required "value" (Decode.list Decode.string)

@@ -109,6 +109,8 @@ type alias DateFieldType =
 type DateConfig
     = DateAbsolute Time.Posix
     | DateOffset ( TimeExtra.Interval, Int )
+    | DateMinAge Int
+    | DateMaxAge Int
 
 
 {-| -}
@@ -123,6 +125,16 @@ dateConfigToString currentTime config =
                 currentTime
                     |> TimeExtra.add offsetUnit offset Time.utc
                     |> TimeExtra.floor offsetUnit Time.utc
+
+            -- The latest date of birth of someone who is at least this old today
+            DateMinAge years ->
+                TimeExtra.add TimeExtra.Year -years Time.utc currentTime
+
+            -- The earliest date of birth of someone who has not yet turned one year older than this
+            DateMaxAge years ->
+                currentTime
+                    |> TimeExtra.add TimeExtra.Year (-years - 1) Time.utc
+                    |> TimeExtra.add TimeExtra.Day 1 Time.utc
 
 
 {-| -}

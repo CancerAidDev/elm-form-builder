@@ -41,6 +41,15 @@
   margin-top: 16px;
 }
 
+/* Error colouring. A field in error gets `has-error` (and data-invalid="true") on its wrapper and
+   Bulma's `is-danger` on its input, so controls without an `is-danger` style (colour picker,
+   dropdowns, multi-selects) are coloured here using Bulma's danger colour. Override as needed. */
+.form-input.has-error input[type="color"],
+.form-input.has-error .dropdown-trigger .button,
+.form-input.has-error .dropdown-content {
+  border-color: var(--bulma-danger, #f14668);
+}
+
 .is-disabled,
 .is-disabled  > .label {
   color: #dbdbdb;

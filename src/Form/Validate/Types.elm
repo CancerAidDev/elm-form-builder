@@ -30,6 +30,7 @@ type StringFieldError
     | InvalidPhoneNumber
     | InvalidEmail
     | InvalidDate
+    | DateOutOfRange
     | InvalidUrl
     | RegexIncongruence String
 
