@@ -60,6 +60,7 @@ view time submitted locale fields key field =
             ]
             [ label key field disabled
             , HtmlExtra.viewMaybe labelExtraContent maybeLabelExtraContent
+            , requiredLabel disabled field
             , control time locale disabled key field
             , nullableOption disabled key field
             , error submitted locale fields field
@@ -133,9 +134,44 @@ label key field disabled =
                 ]
         )
             [ Html.text (Field.getLabel field)
-            , HtmlExtra.viewIf (not (Field.isRequired field == Required.Yes) && not disabled) <|
-                Html.em [] [ Html.text " - optional" ]
+            , HtmlExtra.viewIf (not (isTextArea field) && not disabled) <|
+                if isRequired field then
+                    Html.span [ HtmlAttributes.class "has-text-danger" ] [ Html.text " *" ]
+
+                else
+                    Html.text " (optional)"
             ]
+
+
+isRequired : Field.Field -> Bool
+isRequired field =
+    Field.isRequired field == Required.Yes
+
+
+isTextArea : Field.Field -> Bool
+isTextArea field =
+    case field of
+        Field.StringField_ (Field.SimpleField { tipe }) ->
+            tipe == FieldType.TextArea
+
+        _ ->
+            False
+
+
+{-| Text areas show "Required" / "Optional" on its own line above the input rather than inline in the label.
+-}
+requiredLabel : Bool -> Field.Field -> Html.Html Msg.Msg
+requiredLabel disabled field =
+    HtmlExtra.viewIf (isTextArea field && not disabled) <|
+        Html.p [ HtmlAttributes.class "help mb-4" ]
+            (if isRequired field then
+                [ Html.span [ HtmlAttributes.class "has-text-danger" ] [ Html.text "*" ]
+                , Html.text "Required"
+                ]
+
+             else
+                [ Html.text "Optional" ]
+            )
 
 
 labelExtraContent : LabelExtraContent.LabelExtraContent -> Html.Html Msg.Msg
