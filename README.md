@@ -4,6 +4,17 @@ Form widgets and validation used for internal projects.
 
 HTML elements are styled using [Bulma](https://bulma.io).
 
+## Layout and spacing
+
+An Elm package cannot ship CSS, so copy [`src/form.css`](src/form.css) into your app's stylesheet (after
+Bulma) and change the variables at the top to set your spacing. Rules are scoped to `.form-container`.
+
+- **Copy as is** (variables, layout, spacing): only change the variables.
+- **Example** (errors/disabled, radio cards): one way to style these; adapt to your design. Radio cards are only
+  needed if you use them.
+- Desktop: 2 column grid with subgrid rows so side-by-side fields align. Mobile (<= 768px): single column.
+- Views do not use Bulma spacing utilities (`mt-*`, `mx-*`, ...) for field layout. This allows individual apps to define the layout required.
+
 Currently supports the following form elements:
 
 - Age

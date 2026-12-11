@@ -11,6 +11,7 @@ import Form.Fields as FormFields
 import Regex
 import RemoteData
 import Set
+import Time
 
 
 fields : FormFields.Fields
@@ -60,6 +61,9 @@ fields =
         , FormField.emailDefault
             |> FormField.setIsRequired IsRequired.Yes
             |> FormField.setLabel "Email Address"
+            |> FormField.setHelperText "We will only use this to contact you"
+            |> FormField.setRequiredMessage "Please enter your email address"
+            |> FormField.setInvalidMessage "That doesn't look like an email address, e.g. name@example.com"
             |> FormField.setOrder order
             |> FormField.setForbiddenEmailDomains
                 [ { domain = "bigcompany.com"
@@ -144,6 +148,10 @@ fields =
             |> FormField.setDateOfBirth
             |> FormField.setIsRequired IsRequired.Nullable
             |> FormField.setLabel "Date of Birth"
+            |> FormField.setHelperText "You must be between 18 and 65 to apply"
+            |> FormField.setMinAge 18
+            |> FormField.setMaxAge 65
+            |> FormField.setInvalidMessage "You must be between 18 and 65 to apply"
             |> FormField.setOrder order
             |> FormField.date
         )
@@ -152,7 +160,10 @@ fields =
         , FormField.dateDefault
             |> FormField.setDatePast
             |> FormField.setIsRequired IsRequired.Nullable
-            |> FormField.setLabel "Claim Started"
+            |> FormField.setLabel "Date Started"
+            |> FormField.setHelperText "Cannot start before 2000"
+            |> FormField.setMinDate (Time.millisToPosix 946684800000)
+            |> FormField.setInvalidMessage "Cannot be lodged as started before 2000"
             |> FormField.setOrder order
             |> FormField.date
         )
@@ -191,7 +202,7 @@ fields =
     , \order ->
         ( "longField"
         , FormField.textDefault
-            |> FormField.setIsRequired IsRequired.Yes
+            |> FormField.setIsRequired IsRequired.No
             |> FormField.setWidth Width.HalfSize
             |> FormField.setLabel "This is a very long field label that will wrap over two lines"
             |> FormField.setOrder order
@@ -206,6 +217,7 @@ fields =
         ( "something"
         , FormField.selectDefault
             |> FormField.setLabel "Something"
+            |> FormField.setWidth Width.HalfSize
             |> FormField.setOrder order
             |> FormField.setDisabled
             |> FormField.setSelectablePlaceholder
@@ -219,6 +231,7 @@ fields =
         , FormField.selectDefault
             |> FormField.setIsRequired IsRequired.No
             |> FormField.setLabel "Hides a field"
+            |> FormField.setWidth Width.HalfSize
             |> FormField.setOrder order
             |> FormField.setSelectablePlaceholder
             |> FormField.select
@@ -524,6 +537,15 @@ fields =
             |> FormField.setLabel "Radio card"
             |> FormField.setOrder order
             |> FormField.radioCard options
+        )
+    , \order ->
+        ( "optionalTextArea"
+        , FormField.textAreaDefault
+            |> FormField.setIsRequired IsRequired.No
+            |> FormField.setLabel "Optional Text Area"
+            |> FormField.setOrder order
+            |> FormField.setPlaceholder "Type your answer here"
+            |> FormField.text
         )
     ]
         |> List.indexedMap (\index field -> field index)
