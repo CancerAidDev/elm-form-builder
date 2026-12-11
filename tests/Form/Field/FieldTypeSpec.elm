@@ -201,6 +201,10 @@ suite =
                 Decode.decodeString FieldType.decoder json
                     |> Expect.equal
                         (Ok (FieldType.BoolType (FieldType.CheckboxType FieldType.CheckboxConsent)))
+        , Test.test "Radio card string field type" <|
+            \_ ->
+                Decode.decodeString FieldType.decoder "\"radio_card\""
+                    |> Expect.equal (Ok (FieldType.StringType FieldType.RadioCard))
         , Test.test "Radio string field type" <|
             \_ ->
                 let

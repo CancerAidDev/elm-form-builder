@@ -37,12 +37,6 @@
   grid-column: span 2;
 }
 
-.checkbox-group {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
 .checkbox-group + .help.is-danger:not(:empty) {
   margin-top: 16px;
 }
@@ -70,8 +64,8 @@ ul {
 }
 
 .radio-card {
-  display: block;
-  cursor: pointer;
+  position: relative;
+  overflow: hidden;
   border: 1px solid lightgrey;
   box-shadow: none;
 }
@@ -80,4 +74,26 @@ ul {
   border-radius:  12px;
   border: 1px solid blue;
   background:  aliceblue;
+}
+
+.radio-card-content {
+  position: relative;
+  min-width: 0;
+}
+
+.radio-card-input {
+  position: relative;
+}
+
+/* Background image sits behind the content */
+.radio-card-background {
+  position: absolute;
+  inset: 0;
+}
+
+.radio-card-background.has-overlay::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-color: aliceblue;
 }

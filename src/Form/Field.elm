@@ -1,8 +1,8 @@
 module Form.Field exposing
     ( Field(..), StringField(..), MultiStringField(..), BoolField(..), IntegerField(..), GroupField(..)
-    , CommonFieldProperties, ColorFieldProperties, DateFieldProperties, SimpleFieldProperties, SelectFieldProperties, SearchableSelectFieldProperties, HttpSelectFieldProperties, HttpSearchableSelectFieldProperties, MultiSelectFieldProperties, SearchableMultiSelectFieldProperties, MultiHttpSelectFieldProperties, RadioFieldProperties, BoolFieldProperties, CheckboxFieldProperties, RadioBoolFieldProperties, RadioEnumFieldProperties, StringFieldProperties, TagFieldProperties, FieldProperties, IntegerFieldProperties, SimpleIntegerFieldProperties, LinearScaleFieldProperties, GroupFieldProperties, GroupCheckbox, CheckboxGroupFieldProperties
-    , ageDefault, integerDefault, linearScaleDefault, checkboxDefault, checkboxGroupDefault, colorDefault, dateDefault, emailDefault, httpSelectDefault, searchableSelectDefault, httpSearchableSelectDefault, multiHttpSelectDefault, multiSelectDefault, phoneDefault, timeDefault, radioBoolDefault, radioDefault, radioEnumDefault, searchableMultiSelectDefault, selectDefault, tagDefault, textAreaDefault, textDefault, urlDefault
-    , integer, linearScale, checkbox, checkboxGroup, color, date, httpSelect, text, multiHttpSelect, multiSelect, radio, radioBool, radioEnum, searchableSelect, httpSearchableSelect, searchableMultiSelect, select, tag, url, phone, time, textArea, email
+    , CommonFieldProperties, ColorFieldProperties, DateFieldProperties, SimpleFieldProperties, SelectFieldProperties, SearchableSelectFieldProperties, HttpSelectFieldProperties, HttpSearchableSelectFieldProperties, MultiSelectFieldProperties, SearchableMultiSelectFieldProperties, MultiHttpSelectFieldProperties, RadioFieldProperties, RadioCardFieldProperties, BoolFieldProperties, CheckboxFieldProperties, RadioBoolFieldProperties, RadioEnumFieldProperties, StringFieldProperties, TagFieldProperties, FieldProperties, IntegerFieldProperties, SimpleIntegerFieldProperties, LinearScaleFieldProperties, GroupFieldProperties, GroupCheckbox, CheckboxGroupFieldProperties
+    , ageDefault, integerDefault, linearScaleDefault, checkboxDefault, checkboxGroupDefault, colorDefault, dateDefault, emailDefault, httpSelectDefault, searchableSelectDefault, httpSearchableSelectDefault, multiHttpSelectDefault, multiSelectDefault, phoneDefault, timeDefault, radioBoolDefault, radioDefault, radioCardDefault, radioEnumDefault, searchableMultiSelectDefault, selectDefault, tagDefault, textAreaDefault, textDefault, urlDefault
+    , integer, linearScale, checkbox, checkboxGroup, color, date, httpSelect, text, multiHttpSelect, multiSelect, radio, radioCard, radioBool, radioEnum, searchableSelect, httpSearchableSelect, searchableMultiSelect, select, tag, url, phone, time, textArea, email
     , setDateDefault, setDateFuture, setDateOfBirth, setDatePast, setMinDate, setMaxDate, setMinDateOffset, setMaxDateOffset, setMin, setMax, setMinScale, setMaxScale, setLeftLabel, setRightLabel, setDefault, setDirection, setDisabled, setEnabledBy, setForbiddenEmailDomains, setHidden, setIsRequired, setLabel, setLabelExtraContent, setNullableOptionLabel, setOptions, setOrder, setPlaceholder, setRegexValidation, setRemoteUrl, setSearchableOptions, setSelectablePlaceholder, setShowHexValue, setTagsInputBar, setUnhiddenBy, setValue, setWidth
     , nullableOptionValue
     , getBoolProperties, getCheckboxGroupTypes, getEnabledBy, getUnhiddenBy, getLabel, getLabelExtraContent, getIntegerValue, getOrder, getProperties, getStringType, getStringValue, getStringValue_, getParsedDateValue_, getMultiStringValue_, getType, getUrl, getMax, getMin, getDecoderForOptions
@@ -23,17 +23,17 @@ module Form.Field exposing
 
 # Properties
 
-@docs CommonFieldProperties, ColorFieldProperties, DateFieldProperties, SimpleFieldProperties, SelectFieldProperties, SearchableSelectFieldProperties, HttpSelectFieldProperties, HttpSearchableSelectFieldProperties, MultiSelectFieldProperties, SearchableMultiSelectFieldProperties, MultiHttpSelectFieldProperties, RadioFieldProperties, BoolFieldProperties, CheckboxFieldProperties, RadioBoolFieldProperties, RadioEnumFieldProperties, StringFieldProperties, TagFieldProperties, FieldProperties, IntegerFieldProperties, SimpleIntegerFieldProperties, LinearScaleFieldProperties, GroupFieldProperties, GroupCheckbox, CheckboxGroupFieldProperties
+@docs CommonFieldProperties, ColorFieldProperties, DateFieldProperties, SimpleFieldProperties, SelectFieldProperties, SearchableSelectFieldProperties, HttpSelectFieldProperties, HttpSearchableSelectFieldProperties, MultiSelectFieldProperties, SearchableMultiSelectFieldProperties, MultiHttpSelectFieldProperties, RadioFieldProperties, RadioCardFieldProperties, BoolFieldProperties, CheckboxFieldProperties, RadioBoolFieldProperties, RadioEnumFieldProperties, StringFieldProperties, TagFieldProperties, FieldProperties, IntegerFieldProperties, SimpleIntegerFieldProperties, LinearScaleFieldProperties, GroupFieldProperties, GroupCheckbox, CheckboxGroupFieldProperties
 
 
 # Default Properties
 
-@docs ageDefault, integerDefault, linearScaleDefault, checkboxDefault, checkboxGroupDefault, colorDefault, dateDefault, emailDefault, httpSelectDefault, searchableSelectDefault, httpSearchableSelectDefault, multiHttpSelectDefault, multiSelectDefault, phoneDefault, timeDefault, radioBoolDefault, radioDefault, radioEnumDefault, searchableMultiSelectDefault, selectDefault, tagDefault, textAreaDefault, textDefault, urlDefault
+@docs ageDefault, integerDefault, linearScaleDefault, checkboxDefault, checkboxGroupDefault, colorDefault, dateDefault, emailDefault, httpSelectDefault, searchableSelectDefault, httpSearchableSelectDefault, multiHttpSelectDefault, multiSelectDefault, phoneDefault, timeDefault, radioBoolDefault, radioDefault, radioCardDefault, radioEnumDefault, searchableMultiSelectDefault, selectDefault, tagDefault, textAreaDefault, textDefault, urlDefault
 
 
 # Constructors
 
-@docs integer, linearScale, checkbox, checkboxGroup, color, date, httpSelect, text, multiHttpSelect, multiSelect, radio, radioBool, radioEnum, searchableSelect, httpSearchableSelect, searchableMultiSelect, select, tag, url, phone, time, textArea, email
+@docs integer, linearScale, checkbox, checkboxGroup, color, date, httpSelect, text, multiHttpSelect, multiSelect, radio, radioCard, radioBool, radioEnum, searchableSelect, httpSearchableSelect, searchableMultiSelect, select, tag, url, phone, time, textArea, email
 
 
 # Construction Property Setters
@@ -75,6 +75,7 @@ import Form.Field.FieldType as FieldType
 import Form.Field.GroupCheckboxType as GroupCheckboxType
 import Form.Field.LabelExtraContent as LabelExtraContent
 import Form.Field.Option as Option
+import Form.Field.RadioCardOption as RadioCardOption
 import Form.Field.RadioEnum as RadioEnum
 import Form.Field.Required as Required
 import Form.Field.Width as Width
@@ -417,6 +418,34 @@ Common builders:
 radio : List Option.Option -> RadioFieldProperties -> Field
 radio options =
     StringField_ << RadioField << setOptions options
+
+
+{-| Makes a radio field where each option is displayed as a card.
+
+Each option is a `RadioCardOption`: a value and label, and optionally a label image, description, background image and selected background image.
+
+In addition to the common builders, the following are available:
+
+  - `setDefault String`
+  - `setOptions (List RadioCardOption.RadioCardOption)`
+
+Common builders:
+
+  - `setIsRequired Required.IsRequired`
+  - `setLabel String`
+  - `setLabelExtraContent LabelExtraContent.LabelExtraContent`
+  - `setOptions (List RadioCardOption.RadioCardOption)`
+  - `setWidth Width.Width`
+  - `setEnabledBy String`
+  - `setOrder Int`
+  - `setDisabled`
+  - `setHidden`
+  - `setUnhiddenBy String`
+
+-}
+radioCard : List RadioCardOption.RadioCardOption -> RadioCardFieldProperties -> Field
+radioCard options =
+    StringField_ << RadioCardField << setOptions options
 
 
 {-| Makes a boolean radio field.
@@ -1561,6 +1590,24 @@ radioDefault =
     }
 
 
+{-| -}
+radioCardDefault : RadioCardFieldProperties
+radioCardDefault =
+    { required = Required.No
+    , label = ""
+    , labelExtraContent = Nothing
+    , width = Width.FullSize
+    , enabledBy = Nothing
+    , order = 0
+    , disabled = False
+    , hidden = False
+    , unhiddenBy = Nothing
+    , value = ""
+    , default = Nothing
+    , options = []
+    }
+
+
 {-| `{ required = Required.No
 , label = ""
 , labelExtraContent = Nothing
@@ -1680,6 +1727,7 @@ type StringField
     | HttpSelectField HttpSelectFieldProperties
     | HttpSearchableSelectField HttpSearchableSelectFieldProperties
     | RadioField RadioFieldProperties
+    | RadioCardField RadioCardFieldProperties
     | ColorField ColorFieldProperties
 
 
@@ -1884,6 +1932,11 @@ type alias MultiHttpSelectFieldProperties =
 
 
 {-| -}
+type alias RadioCardFieldProperties =
+    StringFieldProperties { default : Maybe String, options : List RadioCardOption.RadioCardOption }
+
+
+{-| -}
 type alias RadioFieldProperties =
     StringFieldProperties { default : Maybe String, options : List Option.Option, direction : Direction.Direction }
 
@@ -2084,6 +2137,19 @@ getStringProperties field =
             , unhiddenBy = unhiddenBy
             }
 
+        RadioCardField { required, label, labelExtraContent, width, enabledBy, order, value, disabled, hidden, unhiddenBy } ->
+            { required = required
+            , label = label
+            , labelExtraContent = labelExtraContent
+            , width = width
+            , enabledBy = enabledBy
+            , order = order
+            , value = value
+            , disabled = disabled
+            , hidden = hidden
+            , unhiddenBy = unhiddenBy
+            }
+
         ColorField { required, label, labelExtraContent, width, enabledBy, order, value, disabled, hidden, unhiddenBy } ->
             { required = required
             , label = label
@@ -2196,6 +2262,9 @@ updateStringDisabled =
 
                 RadioField properties ->
                     RadioField { properties | disabled = value }
+
+                RadioCardField properties ->
+                    RadioCardField { properties | disabled = value }
 
                 ColorField properties ->
                     ColorField { properties | disabled = value }
@@ -2334,6 +2403,9 @@ resetValueToDefault field =
 
         StringField_ (RadioField properties) ->
             StringField_ <| RadioField { properties | value = properties.default |> Maybe.withDefault radioDefault.value }
+
+        StringField_ (RadioCardField properties) ->
+            StringField_ <| RadioCardField { properties | value = properties.default |> Maybe.withDefault radioCardDefault.value }
 
         StringField_ (ColorField properties) ->
             StringField_ <| ColorField { properties | value = colorDefault.value }
@@ -2508,6 +2580,9 @@ updateStringValue_ value field =
 
         RadioField properties ->
             RadioField { properties | value = value }
+
+        RadioCardField properties ->
+            RadioCardField { properties | value = value }
 
         ColorField properties ->
             ColorField { properties | value = value }
@@ -2706,13 +2781,17 @@ isCheckboxGroup field =
             False
 
 
-{-| Span label for fields were the label describes a group of inputs.
+{-| Span label for fields where the label describes a group of inputs.
 Labels can only reference labelable elements e.g. inputs, not divs.
+The group's `aria-labelledby` points at this span's id (the field key), so radio groups need it.
 -}
 isSpanLabel : Field -> Bool
 isSpanLabel field =
     case field of
         StringField_ (RadioField _) ->
+            True
+
+        StringField_ (RadioCardField _) ->
             True
 
         BoolField_ (RadioEnumField _) ->
@@ -2778,6 +2857,9 @@ getStringType field =
 
         RadioField _ ->
             FieldType.Radio
+
+        RadioCardField _ ->
+            FieldType.RadioCard
 
         ColorField _ ->
             FieldType.Color

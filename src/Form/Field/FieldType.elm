@@ -48,6 +48,7 @@ type StringFieldType
     | HttpSelect
     | HttpSearchableSelect
     | Radio
+    | RadioCard
     | Color
 
 
@@ -250,6 +251,9 @@ fromString str =
 
         "radio" ->
             Just (StringType Radio)
+
+        "radio_card" ->
+            Just (StringType RadioCard)
 
         "tags" ->
             Just (MultiStringType Tags)
