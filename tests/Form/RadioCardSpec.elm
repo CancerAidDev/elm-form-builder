@@ -71,18 +71,18 @@ suite =
         , Test.test "required and nothing selected is invalid" <|
             \_ ->
                 decodeFields (fieldsJson "true")
-                    |> Validate.isValid Locale.enAU
+                    |> Validate.isValid (Time.millisToPosix 0) Locale.enAU
                     |> Expect.equal False
         , Test.test "required and an option selected is valid" <|
             \_ ->
                 decodeFields (fieldsJson "true")
                     |> Fields.updateOptionField "f" { value = "a", label = Just "A" }
-                    |> Validate.isValid Locale.enAU
+                    |> Validate.isValid (Time.millisToPosix 0) Locale.enAU
                     |> Expect.equal True
         , Test.test "not required and nothing selected is valid" <|
             \_ ->
                 decodeFields (fieldsJson "false")
-                    |> Validate.isValid Locale.enAU
+                    |> Validate.isValid (Time.millisToPosix 0) Locale.enAU
                     |> Expect.equal True
         , Test.describe "simple card view"
             [ Test.test "shows the title and description without any image parts" <|

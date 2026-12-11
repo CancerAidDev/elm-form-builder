@@ -164,6 +164,8 @@ multiHttpSelect key properties disabled =
                 , disabled = properties.disabled
                 , hidden = properties.hidden
                 , unhiddenBy = properties.unhiddenBy
+                , helperText = properties.helperText
+                , requiredMessage = properties.requiredMessage
                 }
                 disabled
         )

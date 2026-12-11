@@ -1,7 +1,7 @@
 module Form.Validate exposing
     ( validate, validateField, validateIntegerField, Error, IntegerError(..)
     , isValid
-    , errorToMessage
+    , errorToMessage, fieldErrorToMessage
     )
 
 {-| Form.Validate
@@ -19,7 +19,7 @@ module Form.Validate exposing
 
 # Errors
 
-@docs errorToMessage
+@docs errorToMessage, fieldErrorToMessage
 
 -}
 
@@ -35,14 +35,15 @@ import Form.Validate.StringField as ValidateStringField
 import Form.Validate.Types as StringFieldTypes
 import Maybe.Extra as MaybeExtra
 import Set
+import Time
 
 
 {-| -}
-validateField : Locale.Locale -> Fields.Fields -> Field.Field -> Result Error Field.Field
-validateField locale fields field =
+validateField : Time.Posix -> Locale.Locale -> Fields.Fields -> Field.Field -> Result Error Field.Field
+validateField now locale fields field =
     case field of
         Field.StringField_ stringField ->
-            ValidateStringField.validate locale stringField
+            ValidateStringField.validate now locale stringField
                 |> Result.map
                     (\validField ->
                         Field.StringField_ (Field.updateStringValue_ (ForSubmission.formatForSubmission locale validField) stringField)
@@ -215,21 +216,21 @@ validateIntegerField field =
 
 
 {-| -}
-validate : Locale.Locale -> Fields.Fields -> Maybe Fields.Fields
-validate locale fields =
+validate : Time.Posix -> Locale.Locale -> Fields.Fields -> Maybe Fields.Fields
+validate now locale fields =
     fields
         |> Dict.foldl
             (\key field acc ->
-                Result.toMaybe (validateField locale fields field)
+                Result.toMaybe (validateField now locale fields field)
                     |> Maybe.andThen (\value -> Maybe.map (Dict.insert key value) acc)
             )
             (Just Dict.empty)
 
 
 {-| -}
-isValid : Locale.Locale -> Fields.Fields -> Bool
-isValid locale =
-    validate locale >> MaybeExtra.isJust
+isValid : Time.Posix -> Locale.Locale -> Fields.Fields -> Bool
+isValid now locale =
+    validate now locale >> MaybeExtra.isJust
 
 
 type MultiStringError
@@ -260,6 +261,34 @@ type Error
     | BoolError_ BoolError
     | CheckboxGroupError_ CheckboxGroupError
     | IntegerError_ IntegerError
+
+
+{-| Like `errorToMessage`, but also applies the field's custom `requiredMessage` to required-type
+errors (no selection, consent, empty radio or integer) of every field type. String fields already
+apply their custom messages in `errorToMessage`.
+-}
+fieldErrorToMessage : Locale.Locale -> Field.Field -> Error -> String
+fieldErrorToMessage locale field error =
+    let
+        required : String -> String
+        required default =
+            Maybe.withDefault default (Field.getRequiredMessage field)
+    in
+    case error of
+        MultiStringError_ NoneSelectedError ->
+            required "At least one selection is required"
+
+        BoolError_ ConsentIsRequired ->
+            required "Consent is required"
+
+        BoolError_ EmptyBoolError ->
+            required "Field is required"
+
+        IntegerError_ EmptyIntegerError ->
+            required "Field is required"
+
+        _ ->
+            errorToMessage locale error
 
 
 {-| -}

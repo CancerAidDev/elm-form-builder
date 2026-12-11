@@ -8,6 +8,7 @@ import Form.Field.Required as Required
 import Form.Locale as Locale
 import Form.Validate as Validate
 import Test
+import Time
 
 
 group : Maybe String -> List ( Required.IsRequired, Bool ) -> Field.Field
@@ -19,6 +20,7 @@ group requiredMessage members =
         , disabled = False
         , hidden = False
         , unhiddenBy = Nothing
+        , helperText = Nothing
         , requiredMessage = requiredMessage
         , checkboxes =
             List.indexedMap
@@ -36,7 +38,7 @@ checkboxDefault =
 
 validate : Field.Field -> Result Validate.Error Field.Field
 validate =
-    Validate.validateField Locale.enAU Dict.empty
+    Validate.validateField (Time.millisToPosix 0) Locale.enAU Dict.empty
 
 
 message : Field.Field -> Maybe String

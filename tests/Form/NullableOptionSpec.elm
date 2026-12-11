@@ -71,21 +71,21 @@ suite =
                     |> Expect.equal (Just "hello")
         , Test.test "required field is invalid when empty" <|
             \_ ->
-                Validate.isValid Locale.enAU textRequired |> Expect.equal False
+                Validate.isValid (Time.millisToPosix 0) Locale.enAU textRequired |> Expect.equal False
         , Test.test "required field is valid when the option is selected" <|
             \_ ->
-                select textRequired |> Validate.isValid Locale.enAU |> Expect.equal True
+                select textRequired |> Validate.isValid (Time.millisToPosix 0) Locale.enAU |> Expect.equal True
         , Test.test "format validators skip the sentinel null value" <|
             \_ ->
                 decodeFields (fieldsJson "email" "true")
                     |> select
-                    |> Validate.isValid Locale.enAU
+                    |> Validate.isValid (Time.millisToPosix 0) Locale.enAU
                     |> Expect.equal True
         , Test.test "phone formatting leaves the sentinel null value alone" <|
             \_ ->
                 decodeFields (fieldsJson "phone" "true")
                     |> select
-                    |> Validate.validate Locale.enAU
+                    |> Validate.validate (Time.millisToPosix 0) Locale.enAU
                     |> Maybe.andThen (Dict.get "f")
                     |> Maybe.andThen Field.getStringValue
                     |> Expect.equal (Just Field.nullableOptionValue)

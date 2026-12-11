@@ -25,7 +25,7 @@ view model =
                 , Html.div [ HtmlAttributes.class "is-flex is-justify-content-center pt-4" ]
                     [ Html.button
                         [ HtmlAttributes.class "button is-link"
-                        , HtmlAttributes.disabled (model.submitted && not (FormValidate.isValid model.locale model.form))
+                        , HtmlAttributes.disabled (model.submitted && not (FormValidate.isValid model.startTime model.locale model.form))
                         , HtmlEvents.onClick Msg.SubmitForm
                         ]
                         [ Html.text "Create" ]
