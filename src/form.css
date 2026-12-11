@@ -1,77 +1,81 @@
 /*
-  elm-form-builder layout.
-
-  This file defines the layout the form views expect. It is meant to be copied into (or
-  replicated by) each consumer, which can then change the values in the variables block below.
-  Load it after Bulma. Every rule is scoped to `.form-container`, so nothing here affects
-  content outside the form.
-
-  Spacing model (all in rem):
-    --form-gap-fields   between one `.form-input` and the next
-    --form-gap-inline   between the label, the input and the helper/error text of one field
-    --form-gap-options  between options of radios, radio cards, grouped checkboxes and the
-                        "none of these apply" option
-    --form-gap-control  small gap between a control and its neighbour (radio dot to its label,
-                        icon to text)
-
-  Layout:
-    > 768px   `.form-container` is a 2 column grid and each `.form-input` is a subgrid, so the
-              label / input / help rows line up across fields side by side whatever their height.
-    <= 768px  `.form-container` and `.form-input` are flex columns.
-
-  Spacing inside a field is margin based (not `gap`) so the always-rendered empty helper
-  paragraph does not add extra space.
+  Form layout. Copy into your app after Bulma; all rules are scoped to `.form-container`.
+  "Copy as is" sections: change only the variables. "Example" sections: adapt to your design.
 */
 
+/* ---- Variables and grid (copy as is) ---- */
+
 .form-container {
-  --form-gap-fields: 2rem;
-  --form-gap-inline: 0.375rem;
-  --form-gap-options: 1rem;
-  --form-gap-control: 0.5rem;
+  --form-fields-gap: 2rem; /* between fields */
+  --form-input-row-gap-sm: 0.375rem; /* label / control / help text */
+  --form-input-row-gap-md: 1rem; /* same, for `is-medium-gap` fields */
+  --form-options-gap: 1rem; /* between options */
+  --form-input-col-gap: 0.5rem; /* control to neighbour */
+  --form-field-rows: 6; /* rows every field spans; raise if a field renders more */
 
   display: grid;
-  gap: var(--form-gap-fields);
+  column-gap: var(--form-fields-gap);
+  row-gap: 0; /* keep 0 */
   grid-template-columns: 1fr 1fr;
-  grid-template-rows: auto auto auto;
 }
 
-/* ---- Field: the spacing between label, extra content, control and help text ---- */
+/* ---- Layout (copy as is) ---- */
 
+/* Same row span for every field keeps side-by-side fields aligned */
 .form-container .form-input {
+  --form-input-row-gap: var(--form-input-row-gap-sm);
   display: grid;
   gap: 0;
   grid-template-rows: subgrid;
-  grid-row: span 4;
+  grid-row: span var(--form-field-rows);
   min-width: 0;
 }
 
-/* The number of direct children decides how many rows the field spans. */
-.form-container .form-input:has(> :nth-child(2)) {
-  grid-row: span 2;
-}
-
-.form-container .form-input:has(> :nth-child(3)) {
-  grid-row: span 3;
-}
-
-.form-container .form-input:has(> :nth-child(4)) {
-  grid-row: span 4;
+.form-container .form-input:not(:last-child) {
+  margin-bottom: var(--form-fields-gap);
 }
 
 .form-container .form-input > label {
   align-self: end;
 }
 
-.form-container .form-input.is-col-span-1 {
-  grid-column: span 1;
-}
-
 .form-container .form-input.is-col-span-2 {
   grid-column: span 2;
 }
 
-/* ---- Reset the default margins (and Bulma's) on the elements the form renders ---- */
+/* Stop selects overflowing */
+.form-container .dropdown,
+.form-container .dropdown-trigger button:first-child {
+  min-width: 0;
+}
 
+.form-container .dropdown-trigger span:first-child {
+  overflow: hidden;
+}
+
+@media (max-width: 768px) {
+  .form-container,
+  .form-container .form-input {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .form-container {
+    gap: var(--form-fields-gap);
+  }
+
+  .form-container .form-input:not(:last-child) {
+    margin-bottom: 0;
+  }
+
+  .form-container .form-input > label {
+    align-self: auto;
+  }
+}
+
+/* ---- Spacing (copy as is) ---- */
+
+/* Reset margins */
 .form-container p,
 .form-container label,
 .form-container ul,
@@ -81,20 +85,6 @@
 .form-container .control,
 .form-container .help {
   margin: 0;
-}
-
-/* Re-apply the spacing the reset removed. */
-.form-container .form-input > * + * {
-  margin-top: var(--form-gap-inline);
-}
-
-/* The helper paragraph is always rendered (to keep layout stable), so do not space it when empty. */
-.form-container .form-input > .help:empty {
-  margin-top: 0;
-}
-
-.form-container .form-input > .checkbox-group + .help:not(:empty) {
-  margin-top: var(--form-gap-options);
 }
 
 .form-container ul,
@@ -107,16 +97,27 @@
   list-style-type: disc;
 }
 
-.form-container .form-label-extra > * + * {
-  margin-top: var(--form-gap-inline);
+.form-container .form-input.is-medium-gap {
+  --form-input-row-gap: var(--form-input-row-gap-md);
 }
 
-/* ---- Option groups: radios, radio cards, grouped checkboxes, "none of these apply" ---- */
+.form-container .form-input > * + * {
+  margin-top: var(--form-input-row-gap);
+}
+
+/* Small gap below the label */
+.form-container .form-input > .form-label-extra:not(:first-child) {
+  margin-top: var(--form-input-row-gap-sm);
+}
+
+.form-container .form-label-extra > * + * {
+  margin-top: var(--form-input-row-gap-sm);
+}
 
 .form-container .form-options {
   display: flex;
   flex-direction: column;
-  gap: var(--form-gap-options);
+  gap: var(--form-options-gap);
 }
 
 .form-container .form-options > * {
@@ -124,18 +125,16 @@
   padding: 0;
 }
 
-.form-container .form-input > .form-nullable-option {
-  margin-top: var(--form-gap-options);
-}
-
-/* ---- Spacing inside individual controls ---- */
-
 .form-container .form-radio-input {
-  margin: 0 var(--form-gap-control);
+  margin: 0 var(--form-input-col-gap);
 }
 
 .form-container .form-checkbox-input {
-  margin: 0.25rem var(--form-gap-control) 0 0;
+  margin: 0.25rem var(--form-input-col-gap) 0 0;
+}
+
+.form-container .form-hex-value {
+  margin-left: var(--form-input-col-gap);
 }
 
 .form-container .linear-scale .radio {
@@ -143,17 +142,7 @@
 }
 
 .form-container .linear-scale .radio label {
-  padding: var(--form-gap-control);
-}
-
-.form-container .form-hex-value {
-  margin-left: var(--form-gap-control);
-}
-
-.form-container .form-tag-field {
-  display: flex;
-  flex-direction: column;
-  gap: var(--form-gap-inline);
+  padding: var(--form-input-col-gap);
 }
 
 .form-container .form-tags {
@@ -162,46 +151,39 @@
   gap: 0.25rem;
 }
 
-/* ---- Errors and disabled state ---- */
+.form-container .form-tags:not(:empty) {
+  margin-top: var(--form-input-row-gap-sm);
+}
 
-/* Error colouring. A field in error gets `has-error` (and data-invalid="true") on its wrapper and
-   Bulma's `is-danger` on its input, so controls without an `is-danger` style (colour picker,
-   dropdowns, multi-selects) are coloured here using Bulma's danger colour. Override as needed. */
+/* ---- Errors and disabled (example styling) ---- */
+
+/* Error colour for controls without `is-danger` */
 .form-container .form-input.has-error input[type="color"],
 .form-container .form-input.has-error .dropdown-trigger .button,
 .form-container .form-input.has-error .dropdown-content {
-  border-color: var(--bulma-danger, #f14668);
+  border-color: var(--bulma-danger);
 }
 
 .form-container .is-disabled,
 .form-container .is-disabled > .label {
-  color: #dbdbdb;
+  color: var(--bulma-input-disabled-color);
 }
 
-/* ---- Mobile layout ---- */
-
-@media (max-width: 768px) {
-  .form-container {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .form-container .form-input {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .form-container .form-input > label {
-    align-self: auto;
-  }
-}
-
-/* ---- Radio cards ---- */
+/* ---- Radio cards (example, only if you use radio cards) ---- */
 
 .form-container .radio-card {
-  position: relative;
-  overflow: hidden;
-  padding: var(--form-gap-options);
+  padding: var(--form-options-gap);
+}
+
+.form-container .radio-card-input {
+  margin-right: var(--form-options-gap);
+}
+
+.form-container .radio-card-content > img {
+  margin-bottom: var(--form-input-row-gap-sm);
+}
+
+.form-container .radio-card {
   border: 1px solid lightgrey;
   box-shadow: none;
 }
@@ -217,16 +199,10 @@
   min-width: 0;
 }
 
-.form-container .radio-card-content > img {
-  margin-bottom: var(--form-gap-inline);
-}
-
 .form-container .radio-card-input {
   position: relative;
-  margin-right: var(--form-gap-options);
 }
 
-/* Background image sits behind the content */
 .form-container .radio-card-background {
   position: absolute;
   inset: 0;

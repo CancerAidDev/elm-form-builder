@@ -202,7 +202,7 @@ fields =
     , \order ->
         ( "longField"
         , FormField.textDefault
-            |> FormField.setIsRequired IsRequired.Yes
+            |> FormField.setIsRequired IsRequired.No
             |> FormField.setWidth Width.HalfSize
             |> FormField.setLabel "This is a very long field label that will wrap over two lines"
             |> FormField.setOrder order
@@ -217,6 +217,7 @@ fields =
         ( "something"
         , FormField.selectDefault
             |> FormField.setLabel "Something"
+            |> FormField.setWidth Width.HalfSize
             |> FormField.setOrder order
             |> FormField.setDisabled
             |> FormField.setSelectablePlaceholder
@@ -230,6 +231,7 @@ fields =
         , FormField.selectDefault
             |> FormField.setIsRequired IsRequired.No
             |> FormField.setLabel "Hides a field"
+            |> FormField.setWidth Width.HalfSize
             |> FormField.setOrder order
             |> FormField.setSelectablePlaceholder
             |> FormField.select
@@ -535,6 +537,15 @@ fields =
             |> FormField.setLabel "Radio card"
             |> FormField.setOrder order
             |> FormField.radioCard options
+        )
+    , \order ->
+        ( "optionalTextArea"
+        , FormField.textAreaDefault
+            |> FormField.setIsRequired IsRequired.No
+            |> FormField.setLabel "Optional Text Area"
+            |> FormField.setOrder order
+            |> FormField.setPlaceholder "Type your answer here"
+            |> FormField.text
         )
     ]
         |> List.indexedMap (\index field -> field index)

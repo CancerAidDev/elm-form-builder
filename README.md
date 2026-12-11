@@ -6,19 +6,14 @@ HTML elements are styled using [Bulma](https://bulma.io).
 
 ## Layout and spacing
 
-[`src/form.css`](src/form.css) defines the layout the form views expect. An Elm package cannot ship CSS, so
-it is not imported by consumers. Instead, **each consumer owns its styling: copy this file into your own
-stylesheet (or replicate it) and follow the same structure**, changing the values to suit your app. It must be
-applied after Bulma, and every rule is scoped to `.form-container` so it does not affect content outside the form.
+An Elm package cannot ship CSS, so copy [`src/form.css`](src/form.css) into your app's stylesheet (after
+Bulma) and change the variables at the top to set your spacing. Rules are scoped to `.form-container`.
 
-- Desktop (> 768px): `.form-container` is a 2 column grid and each `.form-input` is a subgrid, so label, input
-  and help text rows line up across fields side by side. Mobile (<= 768px): flex columns.
-- Spacing is set with variables at the top of the file: `--form-gap-fields` (32px between fields),
-  `--form-gap-inline` (6px between label, input and helper/error text), `--form-gap-options` (16px between
-  radios, radio cards, grouped checkboxes and the "none of these apply" option) and `--form-gap-control`.
-  Change these to use different spacing in your app.
-- Default margins on `p`, `label`, `ul` and `ol` inside the form are reset; the views do not use Bulma
-  spacing utility classes (`mt-*`, `mx-*`, ...) for field layout.
+- **Copy as is** (variables, layout, spacing): only change the variables.
+- **Example** (errors/disabled, radio cards): one way to style these; adapt to your design. Radio cards are only
+  needed if you use them.
+- Desktop: 2 column grid with subgrid rows so side-by-side fields align. Mobile (<= 768px): single column.
+- Views do not use Bulma spacing utilities (`mt-*`, `mx-*`, ...) for field layout. This allows individual apps to define the layout required.
 
 Currently supports the following form elements:
 

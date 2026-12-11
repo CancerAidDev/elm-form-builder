@@ -66,12 +66,13 @@ view time submitted locale fields key field =
     HtmlExtra.viewIf shown <|
         Html.div
             [ HtmlAttributes.class "form-input control"
-            , HtmlAttributes.classList [ ( "is-disabled", disabled ), ( "has-error", hasError ) ]
+            , HtmlAttributes.classList [ ( "is-disabled", disabled ), ( "has-error", hasError ), ( "is-medium-gap", hasMediumGap field ) ]
             , HtmlAttributesExtra.attributeIf hasError (HtmlAttributes.attribute "data-invalid" "true")
             , HtmlAttributes.class (Width.toStyle (Field.getProperties field).width)
             ]
             [ label key field disabled
             , HtmlExtra.viewMaybe labelExtraContent maybeLabelExtraContent
+            , requiredLabel disabled field
             , control time locale disabled hasError key field
             , nullableOption disabled key field
             , helpText errorMessage (Field.getHelperText field)
@@ -88,7 +89,7 @@ nullableOption disabled key field =
             nullableOptionLabel
                 |> Maybe.map
                     (\title ->
-                        Html.div [ HtmlAttributes.class "form-nullable-option" ]
+                        Html.div []
                             [ Card.card
                                 { id = key ++ "_nullable"
                                 , name = key ++ "_nullable"
@@ -147,9 +148,72 @@ label key field disabled =
                 ]
         )
             [ Html.text (Field.getLabel field)
-            , HtmlExtra.viewIf (not (Field.isRequired field == Required.Yes) && not disabled) <|
-                Html.em [] [ Html.text " - optional" ]
+            , HtmlExtra.viewIf (not (isTextArea field) && not disabled) <|
+                if isRequired field then
+                    Html.span [ HtmlAttributes.class "has-text-danger" ] [ Html.text " *" ]
+
+                else
+                    Html.text " (optional)"
             ]
+
+
+isRequired : Field.Field -> Bool
+isRequired field =
+    Field.isRequired field == Required.Yes
+
+
+{-| Fields made of separate blocks (selectable options, or a "none of these apply" option) space
+every child at the medium gap instead of the small one. See `is-medium-gap` in form.css.
+-}
+hasMediumGap : Field.Field -> Bool
+hasMediumGap field =
+    case field of
+        Field.StringField_ (Field.RadioField _) ->
+            True
+
+        Field.StringField_ (Field.RadioCardField _) ->
+            True
+
+        Field.StringField_ (Field.SimpleField { nullableOptionLabel }) ->
+            nullableOptionLabel /= Nothing
+
+        Field.BoolField_ (Field.RadioBoolField _) ->
+            True
+
+        Field.BoolField_ (Field.RadioEnumField _) ->
+            True
+
+        Field.GroupField_ (Field.CheckboxGroupField _) ->
+            True
+
+        _ ->
+            False
+
+
+isTextArea : Field.Field -> Bool
+isTextArea field =
+    case field of
+        Field.StringField_ (Field.SimpleField { tipe }) ->
+            tipe == FieldType.TextArea
+
+        _ ->
+            False
+
+
+{-| Text areas show "Required" / "Optional" on its own line above the input rather than inline in the label.
+-}
+requiredLabel : Bool -> Field.Field -> Html.Html Msg.Msg
+requiredLabel disabled field =
+    HtmlExtra.viewIf (isTextArea field && not disabled) <|
+        Html.p [ HtmlAttributes.class "help" ]
+            (if isRequired field then
+                [ Html.span [ HtmlAttributes.class "has-text-danger" ] [ Html.text "*" ]
+                , Html.text "Required"
+                ]
+
+             else
+                [ Html.text "Optional" ]
+            )
 
 
 labelExtraContent : LabelExtraContent.LabelExtraContent -> Html.Html Msg.Msg
@@ -374,7 +438,7 @@ tag key field disabled hasError =
         addMsg =
             Msg.UpdateTags key field.inputBar True
     in
-    Html.div [ HtmlAttributes.class "form-tag-field" ]
+    Html.div []
         [ Html.div [ HtmlAttributes.class "field has-addons" ]
             [ Html.p [ HtmlAttributes.class "control is-expanded" ]
                 [ Html.input
@@ -465,7 +529,7 @@ checkbox toMsg field disabled =
 
 
 {-| The text under the input: the error when there is one (it replaces the helper text),
-otherwise the helper text. An empty paragraph keeps the layout stable when there is neither.
+otherwise the helper text. Nothing is rendered when there is neither.
 -}
 helpText : Maybe String -> Maybe String -> Html.Html Msg.Msg
 helpText errorMessage helperText =
@@ -477,7 +541,7 @@ helpText errorMessage helperText =
             Html.p [ HtmlAttributes.class "help" ] [ Html.text helper ]
 
         ( Nothing, Nothing ) ->
-            Html.p [ HtmlAttributes.class "help is-danger" ] []
+            HtmlExtra.nothing
 
 
 validationError : Time.Posix -> Locale.Locale -> Fields.Fields -> Field.Field -> Maybe String

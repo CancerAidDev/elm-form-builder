@@ -67,7 +67,7 @@ cardLabel : { a | id : String, selected : Bool, disabled : Bool } -> List (Html.
 cardLabel { id, selected, disabled } =
     Html.label
         [ HtmlAttributes.for id
-        , HtmlAttributes.class "card radio-card is-flex is-align-items-center"
+        , HtmlAttributes.class "card radio-card is-flex is-align-items-center is-overflow-hidden"
         , HtmlAttributes.classList
             [ ( "is-selected", selected )
             , ( "is-disabled", disabled )
