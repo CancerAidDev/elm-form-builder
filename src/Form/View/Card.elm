@@ -67,7 +67,7 @@ cardLabel : { a | id : String, selected : Bool, disabled : Bool } -> List (Html.
 cardLabel { id, selected, disabled } =
     Html.label
         [ HtmlAttributes.for id
-        , HtmlAttributes.class "card radio-card is-flex is-align-items-center p-4"
+        , HtmlAttributes.class "card radio-card is-flex is-align-items-center"
         , HtmlAttributes.classList
             [ ( "is-selected", selected )
             , ( "is-disabled", disabled )
@@ -79,7 +79,7 @@ cardLabel { id, selected, disabled } =
 radioInput : { a | id : String, name : String, selected : Bool, disabled : Bool, onClick : Msg.Msg } -> Html.Html Msg.Msg
 radioInput { id, name, selected, disabled, onClick } =
     Html.input
-        [ HtmlAttributes.class "radio-card-input is-flex-shrink-0 mr-4"
+        [ HtmlAttributes.class "radio-card-input is-flex-shrink-0"
         , HtmlAttributes.type_ "radio"
         , HtmlAttributes.disabled disabled
         , HtmlAttributes.id id
@@ -104,7 +104,7 @@ viewLabel : String -> Maybe String -> Html.Html Msg.Msg
 viewLabel title labelImg =
     case labelImg of
         Just url ->
-            Html.img [ HtmlAttributes.class "mb-2", HtmlAttributes.src url, HtmlAttributes.alt title ] []
+            Html.img [ HtmlAttributes.src url, HtmlAttributes.alt title ] []
 
         Nothing ->
             titleText title
