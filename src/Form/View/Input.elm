@@ -77,15 +77,17 @@ nullableOption disabled key field =
             nullableOptionLabel
                 |> Maybe.map
                     (\title ->
-                        Card.card
-                            { id = key ++ "_nullable"
-                            , name = key ++ "_nullable"
-                            , title = title
-                            , description = Nothing
-                            , selected = value == Field.nullableOptionValue
-                            , disabled = disabled
-                            , onClick = Msg.UpdateStringField key Field.nullableOptionValue
-                            }
+                        Html.div [ HtmlAttributes.class "mt-4" ]
+                            [ Card.card
+                                { id = key ++ "_nullable"
+                                , name = key ++ "_nullable"
+                                , title = title
+                                , description = Nothing
+                                , selected = value == Field.nullableOptionValue
+                                , disabled = disabled
+                                , onClick = Msg.UpdateStringField key Field.nullableOptionValue
+                                }
+                            ]
                     )
                 |> Maybe.withDefault HtmlExtra.nothing
 
@@ -216,6 +218,9 @@ control time (Locale.Locale _ code) disabled key field =
 
         Field.StringField_ (Field.RadioField properties) ->
             Radio.radio key properties disabled
+
+        Field.StringField_ (Field.RadioCardField properties) ->
+            Radio.radioCard key properties disabled
 
         Field.MultiStringField_ (Field.MultiSelectField properties) ->
             MultiSelect.multiSelect key properties disabled
@@ -448,7 +453,7 @@ phone time code disabled key field =
 
 checkboxGroup : String -> Field.CheckboxGroupFieldProperties -> Bool -> Html.Html Msg.Msg
 checkboxGroup key properties disabled =
-    Html.div [ HtmlAttributes.class "checkbox-group" ]
+    Html.div [ HtmlAttributes.class "checkbox-group is-flex is-flex-direction-column is-gap-2" ]
         (List.map
             (\groupCheckbox ->
                 checkbox (Msg.UpdateCheckboxGroupField key groupCheckbox.key) groupCheckbox disabled

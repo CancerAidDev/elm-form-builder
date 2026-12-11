@@ -13,6 +13,7 @@
         "Form.Field.GroupCheckboxType",
         "Form.Field.Option",
         "Form.Field.RadioBool",
+        "Form.Field.RadioCardOption",
         "Form.Field.RadioEnum",
         "Form.Field.Required",
         "Form.Field.Width",

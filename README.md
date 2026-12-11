@@ -12,6 +12,7 @@ Currently supports the following form elements:
 - Email
 - Phone
 - Radio
+- Radio card
 - Select
 - Text
 

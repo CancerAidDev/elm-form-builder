@@ -4,6 +4,7 @@ import Dict
 import Form.Field as FormField
 import Form.Field.Direction as Direction
 import Form.Field.GroupCheckboxType as GroupCheckboxType
+import Form.Field.RadioCardOption as RadioCardOption
 import Form.Field.Required as IsRequired
 import Form.Field.Width as Width
 import Form.Fields as FormFields
@@ -484,13 +485,54 @@ fields =
             |> FormField.text
         )
     , \order ->
-        ( "optionalTextArea"
-        , FormField.textAreaDefault
-            |> FormField.setIsRequired IsRequired.No
-            |> FormField.setLabel "Optional Text Area"
+        ( "radioCardGroup"
+        , let
+            options : List RadioCardOption.RadioCardOption
+            options =
+                [ { value = "labelAndDescription"
+                  , label = "Label and description"
+                  , labelImg = Nothing
+                  , description = Just "Description shown under the label"
+                  , backgroundImage = Nothing
+                  , selectedBackgroundImage = Nothing
+                  }
+                , { value = "labelOnly"
+                  , label = "Label only"
+                  , labelImg = Nothing
+                  , description = Nothing
+                  , backgroundImage = Nothing
+                  , selectedBackgroundImage = Nothing
+                  }
+                , { value = "selectedBackground"
+                  , label = "Label image, background and selected background"
+                  , labelImg = Just "https://placehold.co/160x48/honeydew/blue?text=Label+image"
+                  , description = Just "The selected background image replaces the background image"
+                  , backgroundImage = Just "https://placehold.co/600x200/honeydew/honeydew"
+                  , selectedBackgroundImage = Just "https://placehold.co/600x200/lightgreen/lightgreen"
+                  }
+                , { value = "overlay"
+                  , label = "Label image and background (selected colour overlay)"
+                  , labelImg = Just "https://placehold.co/160x48/plum/blue?text=Label+image"
+                  , description = Just "No selected background image, so the selected colour is overlaid on the background image"
+                  , backgroundImage = Just "https://placehold.co/600x200/plum/plum"
+                  , selectedBackgroundImage = Nothing
+                  }
+                ]
+          in
+          FormField.radioCardDefault
+            |> FormField.setIsRequired IsRequired.Yes
+            |> FormField.setLabel "Radio card"
             |> FormField.setOrder order
-            |> FormField.setPlaceholder "Type your answer here"
-            |> FormField.text
+            |> FormField.radioCard options
+        )
+    , \order -> 
+        ( "optionalTextArea"
+    , FormField.textAreaDefault
+        |> FormField.setIsRequired IsRequired.No
+        |> FormField.setLabel "Optional Text Area"
+        |> FormField.setOrder order
+        |> FormField.setPlaceholder "Type your answer here"
+        |> FormField.text
         )
     ]
         |> List.indexedMap (\index field -> field index)

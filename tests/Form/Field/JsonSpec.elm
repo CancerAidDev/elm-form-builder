@@ -671,6 +671,108 @@ suite =
                     in
                     Decode.decodeString decoder json
                         |> Expect.err
+            , Test.test "Radio card field decoder" <|
+                \_ ->
+                    let
+                        json =
+                            """{
+                                "required": true,
+                                "key": "plan",
+                                "label": "Plan",
+                                "type": "radio_card",
+                                "width": "100%",
+                                "options": [
+                                    { "value": "a", "label": "Option A" },
+                                    { "value": "b", "label": "Option B" }
+                                ]
+                            }"""
+                    in
+                    Decode.decodeString decoder json
+                        |> Expect.equal
+                            (Ok
+                                ( "plan"
+                                , Field.StringField_
+                                    (Field.RadioCardField
+                                        { required = Required.Yes
+                                        , label = "Plan"
+                                        , labelExtraContent = Nothing
+                                        , width = Width.FullSize
+                                        , enabledBy = Nothing
+                                        , order = order
+                                        , default = Nothing
+                                        , options =
+                                            [ { value = "a", label = "Option A", labelImg = Nothing, description = Nothing, backgroundImage = Nothing, selectedBackgroundImage = Nothing }
+                                            , { value = "b", label = "Option B", labelImg = Nothing, description = Nothing, backgroundImage = Nothing, selectedBackgroundImage = Nothing }
+                                            ]
+                                        , value = ""
+                                        , disabled = False
+                                        , hidden = False
+                                        , unhiddenBy = Nothing
+                                        }
+                                    )
+                                )
+                            )
+            , Test.test "Radio card field decoder with all option keys and field settings" <|
+                \_ ->
+                    let
+                        json =
+                            """{
+                                "required": false,
+                                "key": "plan",
+                                "label": "Plan",
+                                "type": "radio_card",
+                                "width": "50%",
+                                "default": "a",
+                                "disabled": true,
+                                "hidden": true,
+                                "unhiddenBy": "other",
+                                "options": [
+                                    {
+                                        "value": "a",
+                                        "label": "Option A",
+                                        "labelImg": "label.png",
+                                        "description": "Description",
+                                        "backgroundImage": "background.png",
+                                        "selectedBackgroundImage": "selected.png"
+                                    }
+                                ]
+                            }"""
+                    in
+                    Decode.decodeString decoder json
+                        |> Expect.equal
+                            (Ok
+                                ( "plan"
+                                , Field.StringField_
+                                    (Field.RadioCardField
+                                        { required = Required.No
+                                        , label = "Plan"
+                                        , labelExtraContent = Nothing
+                                        , width = Width.HalfSize
+                                        , enabledBy = Nothing
+                                        , order = order
+                                        , default = Just "a"
+                                        , options =
+                                            [ { value = "a"
+                                              , label = "Option A"
+                                              , labelImg = Just "label.png"
+                                              , description = Just "Description"
+                                              , backgroundImage = Just "background.png"
+                                              , selectedBackgroundImage = Just "selected.png"
+                                              }
+                                            ]
+                                        , value = "a"
+                                        , disabled = True
+                                        , hidden = True
+                                        , unhiddenBy = Just "other"
+                                        }
+                                    )
+                                )
+                            )
+            , Test.test "Radio card field decoder fails when an option has no label" <|
+                \_ ->
+                    Decode.decodeString decoder
+                        """{ "required": false, "key": "plan", "label": "Plan", "type": "radio_card", "width": "100%", "options": [ { "value": "a" } ] }"""
+                        |> Expect.err
             , Test.test "Checkbox field decoder" <|
                 \_ ->
                     let
