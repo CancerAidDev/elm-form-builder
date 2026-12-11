@@ -11,6 +11,7 @@ import Form.Validate as Validate
 import Form.Validate.StringField as StringField
 import Form.Validate.Types as Types
 import Test
+import Time
 
 
 type alias NewStringField =
@@ -34,7 +35,7 @@ simpleFieldTest tipe field { valid, invalid, locale } =
                     Test.test ("valid - " ++ name) <|
                         \_ ->
                             field { required = required, value = value }
-                                |> StringField.validate locale
+                                |> StringField.validate now locale
                                 |> Expect.ok
                 )
                 valid
@@ -46,7 +47,7 @@ simpleFieldTest tipe field { valid, invalid, locale } =
                     Test.test ("invalid - " ++ name ++ " " ++ Debug.toString error) <|
                         \_ ->
                             field { required = required, value = value }
-                                |> StringField.validate locale
+                                |> StringField.validate now locale
                                 |> Expect.equal (Err error)
                 )
                 invalid
@@ -67,7 +68,7 @@ simpleFieldTest tipe field { valid, invalid, locale } =
                 [ Test.test "empty" <|
                     \_ ->
                         field { required = required, value = "" }
-                            |> StringField.validate Locale.enAU
+                            |> StringField.validate now Locale.enAU
                             |> Expect.equal (Err Types.RequiredError)
                 , nonemptyTest { required = required }
                 ]
@@ -83,7 +84,7 @@ simpleFieldTest tipe field { valid, invalid, locale } =
                 [ Test.test "empty" <|
                     \_ ->
                         field { required = required, value = "" }
-                            |> StringField.validate Locale.enAU
+                            |> StringField.validate now Locale.enAU
                             |> Expect.ok
                 , nonemptyTest { required = required }
                 ]
@@ -108,6 +109,9 @@ simpleField tipe { required, value } =
         , disabled = False
         , hidden = False
         , unhiddenBy = Nothing
+        , helperText = Nothing
+        , requiredMessage = Nothing
+        , invalidMessage = Nothing
         , regexValidation = []
         , nullableOptionLabel = Nothing
         , placeholder = ""
@@ -127,6 +131,8 @@ colorField { required, value } =
         , disabled = False
         , hidden = False
         , unhiddenBy = Nothing
+        , helperText = Nothing
+        , requiredMessage = Nothing
         , showHexValue = False
         }
 
@@ -145,6 +151,9 @@ regexNonEmployeeEmailField { required, value } =
         , disabled = False
         , hidden = False
         , unhiddenBy = Nothing
+        , helperText = Nothing
+        , requiredMessage = Nothing
+        , invalidMessage = Nothing
         , nullableOptionLabel = Nothing
         , placeholder = ""
         , regexValidation =
@@ -176,6 +185,9 @@ dateField tipe { required, value } =
         , disabled = False
         , hidden = False
         , unhiddenBy = Nothing
+        , helperText = Nothing
+        , requiredMessage = Nothing
+        , invalidMessage = Nothing
         }
 
 
@@ -196,6 +208,8 @@ integerField min max { required, value } =
         , disabled = False
         , hidden = False
         , unhiddenBy = Nothing
+        , helperText = Nothing
+        , requiredMessage = Nothing
         , min = min
         , max = max
         }
@@ -218,6 +232,8 @@ linearScaleField { required, value } =
         , disabled = False
         , hidden = False
         , unhiddenBy = Nothing
+        , helperText = Nothing
+        , requiredMessage = Nothing
         }
 
 
@@ -270,3 +286,10 @@ integerFieldTest label field valid invalid =
                 ++ invalidTests Required.No
             )
         ]
+
+
+{-| 15 June 2024. Date fields with relative limits (e.g. date of birth) are validated against it.
+-}
+now : Time.Posix
+now =
+    Time.millisToPosix 1718409600000
