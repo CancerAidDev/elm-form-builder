@@ -525,6 +525,15 @@ fields =
             |> FormField.setOrder order
             |> FormField.radioCard options
         )
+    , \order ->
+        ( "optionalTextArea"
+        , FormField.textAreaDefault
+            |> FormField.setIsRequired IsRequired.No
+            |> FormField.setLabel "Optional Text Area"
+            |> FormField.setOrder order
+            |> FormField.setPlaceholder "Type your answer here"
+            |> FormField.text
+        )
     ]
         |> List.indexedMap (\index field -> field index)
         |> Dict.fromList

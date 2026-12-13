@@ -6,23 +6,17 @@
 }
 
 .form-input {
+   --rows: 1;
   display: grid;
   gap: 0;
   grid-template-rows: subgrid;
-  grid-row: span 4;
+  grid-row: span var(--rows);
 }
 
-.form-input:has(>:nth-child(2)) {
-    grid-row: span 2;
-}
-
-.form-input:has(>:nth-child(3)) {
-    grid-row: span 3;
-}
-
-.form-input:has(>:nth-child(4)) {
-    grid-row: span 4;
-}
+.form-input:has(> :nth-child(2)) { --rows: 2; }
+.form-input:has(> :nth-child(3)) { --rows: 3; }
+.form-input:has(> :nth-child(4)) { --rows: 4; }
+.form-input:has(> :nth-child(5)) { --rows: 5; }
 
 
 .form-input > label {
