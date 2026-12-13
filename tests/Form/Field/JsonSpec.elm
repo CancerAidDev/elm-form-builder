@@ -65,6 +65,9 @@ suite =
                                         , disabled = False
                                         , hidden = False
                                         , unhiddenBy = Nothing
+                                        , helperText = Nothing
+                                        , requiredMessage = Nothing
+                                        , invalidMessage = Nothing
                                         , regexValidation = []
                                         , nullableOptionLabel = Nothing
                                         , placeholder = ""
@@ -103,6 +106,9 @@ suite =
                                                 , disabled = False
                                                 , hidden = False
                                                 , unhiddenBy = Nothing
+                                                , helperText = Nothing
+                                                , requiredMessage = Nothing
+                                                , invalidMessage = Nothing
                                                 , regexValidation = [ { pattern = regex, message = "Only letters allowed" } ]
                                                 , nullableOptionLabel = Nothing
                                                 , placeholder = ""
@@ -144,6 +150,9 @@ suite =
                                                 , disabled = False
                                                 , hidden = False
                                                 , unhiddenBy = Nothing
+                                                , helperText = Nothing
+                                                , requiredMessage = Nothing
+                                                , invalidMessage = Nothing
                                                 , regexValidation = [ { pattern = regex, message = "Don't use company email" } ]
                                                 , nullableOptionLabel = Nothing
                                                 , placeholder = ""
@@ -209,6 +218,8 @@ suite =
                                         , disabled = False
                                         , hidden = False
                                         , unhiddenBy = Nothing
+                                        , helperText = Nothing
+                                        , requiredMessage = Nothing
                                         , showHexValue = False
                                         }
                                 )
@@ -243,6 +254,8 @@ suite =
                                         , disabled = False
                                         , hidden = False
                                         , unhiddenBy = Nothing
+                                        , helperText = Nothing
+                                        , requiredMessage = Nothing
                                         , showHexValue = True
                                         }
                                 )
@@ -364,6 +377,8 @@ suite =
                                         , disabled = False
                                         , hidden = False
                                         , unhiddenBy = Nothing
+                                        , helperText = Nothing
+                                        , requiredMessage = Nothing
                                         , placeholder = ""
                                         , hasSelectablePlaceholder = True
                                         , nullableOptionLabel = Nothing
@@ -417,6 +432,8 @@ suite =
                                         , disabled = False
                                         , hidden = False
                                         , unhiddenBy = Nothing
+                                        , helperText = Nothing
+                                        , requiredMessage = Nothing
                                         , placeholder = ""
                                         , hasSelectablePlaceholder = True
                                         , showDropdown = False
@@ -524,6 +541,8 @@ suite =
                                         , disabled = False
                                         , hidden = False
                                         , unhiddenBy = Nothing
+                                        , helperText = Nothing
+                                        , requiredMessage = Nothing
                                         , placeholder = ""
                                         , hasSelectablePlaceholder = True
                                         , decoderForOptions = DecoderForOptions.default
@@ -620,6 +639,8 @@ suite =
                                         , disabled = False
                                         , hidden = False
                                         , unhiddenBy = Nothing
+                                        , helperText = Nothing
+                                        , requiredMessage = Nothing
                                         , placeholder = ""
                                         , hasSelectablePlaceholder = True
                                         , showDropdown = False
@@ -708,6 +729,8 @@ suite =
                                         , disabled = False
                                         , hidden = False
                                         , unhiddenBy = Nothing
+                                        , helperText = Nothing
+                                        , requiredMessage = Nothing
                                         }
                                     )
                                 )
@@ -764,6 +787,8 @@ suite =
                                         , disabled = True
                                         , hidden = True
                                         , unhiddenBy = Just "other"
+                                        , helperText = Nothing
+                                        , requiredMessage = Nothing
                                         }
                                     )
                                 )
@@ -802,6 +827,8 @@ suite =
                                         , disabled = False
                                         , hidden = False
                                         , unhiddenBy = Nothing
+                                        , helperText = Nothing
+                                        , requiredMessage = Nothing
                                         }
                                     )
                                 )
@@ -833,6 +860,7 @@ suite =
                                         , disabled = False
                                         , hidden = False
                                         , unhiddenBy = Nothing
+                                        , helperText = Nothing
                                         , requiredMessage = Just "Accept everything"
                                         , checkboxes =
                                             [ { key = "a", label = "A", required = Required.Yes, tipe = Nothing, value = False }
@@ -865,6 +893,7 @@ suite =
                                         , disabled = False
                                         , hidden = False
                                         , unhiddenBy = Nothing
+                                        , helperText = Nothing
                                         , requiredMessage = Nothing
                                         , checkboxes = []
                                         }
@@ -950,6 +979,8 @@ suite =
                                         , disabled = False
                                         , hidden = False
                                         , unhiddenBy = Nothing
+                                        , helperText = Nothing
+                                        , requiredMessage = Nothing
                                         }
                                     )
                                 )
@@ -1027,6 +1058,8 @@ suite =
                                         , disabled = False
                                         , hidden = False
                                         , unhiddenBy = Nothing
+                                        , helperText = Nothing
+                                        , requiredMessage = Nothing
                                         , showDropdown = False
                                         }
                                     )
@@ -1083,6 +1116,8 @@ suite =
                                         , disabled = False
                                         , hidden = False
                                         , unhiddenBy = Nothing
+                                        , helperText = Nothing
+                                        , requiredMessage = Nothing
                                         , showDropdown = False
                                         , searchInput = ""
                                         , searchableOptions =
@@ -1125,6 +1160,8 @@ suite =
                                         , disabled = False
                                         , hidden = False
                                         , unhiddenBy = Nothing
+                                        , helperText = Nothing
+                                        , requiredMessage = Nothing
                                         , min = Just 18
                                         , max = Just 99
                                         }
@@ -1160,6 +1197,8 @@ suite =
                                         , disabled = False
                                         , hidden = False
                                         , unhiddenBy = Nothing
+                                        , helperText = Nothing
+                                        , requiredMessage = Nothing
                                         , min = Just 0
                                         , max = Just 100
                                         }
@@ -1195,6 +1234,9 @@ suite =
                                         , disabled = False
                                         , hidden = False
                                         , unhiddenBy = Nothing
+                                        , helperText = Nothing
+                                        , requiredMessage = Nothing
+                                        , invalidMessage = Nothing
                                         }
                                 )
                             )
@@ -1228,6 +1270,8 @@ suite =
                                         , disabled = False
                                         , hidden = False
                                         , unhiddenBy = Nothing
+                                        , helperText = Nothing
+                                        , requiredMessage = Nothing
                                         , min = 1
                                         , max = 5
                                         , leftLabel = Nothing
@@ -1267,6 +1311,8 @@ suite =
                                         , disabled = False
                                         , hidden = False
                                         , unhiddenBy = Nothing
+                                        , helperText = Nothing
+                                        , requiredMessage = Nothing
                                         , min = 1
                                         , max = 10
                                         , leftLabel = Just "Easy"
@@ -1274,6 +1320,22 @@ suite =
                                         }
                                 )
                             )
+            , Test.test "email reads all three messages" <|
+                \_ ->
+                    messagesOf """{"required": true, "key": "e", "label": "E", "type": "email", "width": "100%", "helperText": "Work email", "requiredMessage": "Tell us", "invalidMessage": "Not an email"}"""
+                        |> Expect.equal (Ok ( Just "Work email", Just "Tell us", Just "Not an email" ))
+            , Test.test "messages are optional" <|
+                \_ ->
+                    messagesOf """{"required": true, "key": "e", "label": "E", "type": "email", "width": "100%"}"""
+                        |> Expect.equal (Ok ( Nothing, Nothing, Nothing ))
+            , Test.test "select reads helper and required messages" <|
+                \_ ->
+                    messagesOf """{"required": true, "key": "s", "label": "S", "type": "select", "width": "100%", "options": [], "helperText": "Pick one", "requiredMessage": "Pick something"}"""
+                        |> Expect.equal (Ok ( Just "Pick one", Just "Pick something", Nothing ))
+            , Test.test "date reads invalid message" <|
+                \_ ->
+                    messagesOf """{"required": true, "key": "d", "label": "D", "type": "date_birth", "width": "100%", "invalidMessage": "Too young"}"""
+                        |> Expect.equal (Ok ( Nothing, Nothing, Just "Too young" ))
             ]
         , Test.describe "Encoding Fields"
             [ Test.test "Dictonary field encoding without any dictionary field form elements" <|
@@ -1295,6 +1357,9 @@ suite =
                                             , disabled = False
                                             , hidden = False
                                             , unhiddenBy = Nothing
+                                            , helperText = Nothing
+                                            , requiredMessage = Nothing
+                                            , invalidMessage = Nothing
                                             , regexValidation = []
                                             , nullableOptionLabel = Nothing
                                             , placeholder = ""
@@ -1324,6 +1389,8 @@ suite =
                                             , disabled = False
                                             , hidden = False
                                             , unhiddenBy = Nothing
+                                            , helperText = Nothing
+                                            , requiredMessage = Nothing
                                             , placeholder = Nothing
                                             }
                                   )
@@ -1351,6 +1418,9 @@ suite =
                                             , disabled = False
                                             , hidden = False
                                             , unhiddenBy = Nothing
+                                            , helperText = Nothing
+                                            , requiredMessage = Nothing
+                                            , invalidMessage = Nothing
                                             , regexValidation = []
                                             , nullableOptionLabel = Nothing
                                             , placeholder = ""
@@ -1391,6 +1461,8 @@ suite =
                                             , disabled = False
                                             , hidden = False
                                             , unhiddenBy = Nothing
+                                            , helperText = Nothing
+                                            , requiredMessage = Nothing
                                             , placeholder = ""
                                             , hasSelectablePlaceholder = True
                                             , nullableOptionLabel = Nothing
@@ -1431,6 +1503,8 @@ suite =
                                             , disabled = False
                                             , hidden = False
                                             , unhiddenBy = Nothing
+                                            , helperText = Nothing
+                                            , requiredMessage = Nothing
                                             , placeholder = ""
                                             , hasSelectablePlaceholder = True
                                             , showDropdown = False
@@ -1464,6 +1538,8 @@ suite =
                                             , disabled = False
                                             , hidden = False
                                             , unhiddenBy = Nothing
+                                            , helperText = Nothing
+                                            , requiredMessage = Nothing
                                             , placeholder = ""
                                             , hasSelectablePlaceholder = True
                                             , decoderForOptions = DecoderForOptions.default
@@ -1506,6 +1582,8 @@ suite =
                                             , disabled = False
                                             , hidden = False
                                             , unhiddenBy = Nothing
+                                            , helperText = Nothing
+                                            , requiredMessage = Nothing
                                             }
                                   )
                                 ]
@@ -1549,6 +1627,8 @@ suite =
                                             , disabled = False
                                             , hidden = False
                                             , unhiddenBy = Nothing
+                                            , helperText = Nothing
+                                            , requiredMessage = Nothing
                                             }
                                   )
                                 ]
@@ -1598,6 +1678,8 @@ suite =
                                             , disabled = False
                                             , hidden = False
                                             , unhiddenBy = Nothing
+                                            , helperText = Nothing
+                                            , requiredMessage = Nothing
                                             }
                                   )
                                 ]
@@ -1631,6 +1713,9 @@ suite =
                                             , disabled = False
                                             , hidden = False
                                             , unhiddenBy = Nothing
+                                            , helperText = Nothing
+                                            , requiredMessage = Nothing
+                                            , invalidMessage = Nothing
                                             }
                                   )
                                 , ( "customDict1.dateFuture"
@@ -1648,6 +1733,9 @@ suite =
                                             , disabled = False
                                             , hidden = False
                                             , unhiddenBy = Nothing
+                                            , helperText = Nothing
+                                            , requiredMessage = Nothing
+                                            , invalidMessage = Nothing
                                             }
                                   )
                                 , ( "customDict1.email"
@@ -1664,6 +1752,9 @@ suite =
                                             , disabled = False
                                             , hidden = False
                                             , unhiddenBy = Nothing
+                                            , helperText = Nothing
+                                            , requiredMessage = Nothing
+                                            , invalidMessage = Nothing
                                             , regexValidation = []
                                             , nullableOptionLabel = Nothing
                                             , placeholder = ""
@@ -1683,6 +1774,9 @@ suite =
                                             , disabled = False
                                             , hidden = False
                                             , unhiddenBy = Nothing
+                                            , helperText = Nothing
+                                            , requiredMessage = Nothing
+                                            , invalidMessage = Nothing
                                             , regexValidation = []
                                             , nullableOptionLabel = Nothing
                                             , placeholder = ""
@@ -1702,6 +1796,8 @@ suite =
                                             , disabled = False
                                             , hidden = False
                                             , unhiddenBy = Nothing
+                                            , helperText = Nothing
+                                            , requiredMessage = Nothing
                                             , placeholder = Nothing
                                             }
                                   )
@@ -1730,6 +1826,9 @@ suite =
                                             , disabled = False
                                             , hidden = False
                                             , unhiddenBy = Nothing
+                                            , helperText = Nothing
+                                            , requiredMessage = Nothing
+                                            , invalidMessage = Nothing
                                             }
                                   )
                                 , ( "customDict2.email"
@@ -1746,6 +1845,9 @@ suite =
                                             , disabled = False
                                             , hidden = False
                                             , unhiddenBy = Nothing
+                                            , helperText = Nothing
+                                            , requiredMessage = Nothing
+                                            , invalidMessage = Nothing
                                             , regexValidation = []
                                             , nullableOptionLabel = Nothing
                                             , placeholder = ""
@@ -1765,6 +1867,9 @@ suite =
                                             , disabled = False
                                             , hidden = False
                                             , unhiddenBy = Nothing
+                                            , helperText = Nothing
+                                            , requiredMessage = Nothing
+                                            , invalidMessage = Nothing
                                             , regexValidation = []
                                             , nullableOptionLabel = Nothing
                                             , placeholder = ""
@@ -1784,6 +1889,9 @@ suite =
                                             , disabled = False
                                             , hidden = False
                                             , unhiddenBy = Nothing
+                                            , helperText = Nothing
+                                            , requiredMessage = Nothing
+                                            , invalidMessage = Nothing
                                             , regexValidation = []
                                             , nullableOptionLabel = Nothing
                                             , placeholder = ""
@@ -1803,6 +1911,8 @@ suite =
                                             , disabled = False
                                             , hidden = False
                                             , unhiddenBy = Nothing
+                                            , helperText = Nothing
+                                            , requiredMessage = Nothing
                                             , placeholder = Nothing
                                             }
                                   )
@@ -1858,6 +1968,8 @@ suite =
                                         , disabled = False
                                         , hidden = False
                                         , unhiddenBy = Nothing
+                                        , helperText = Nothing
+                                        , requiredMessage = Nothing
                                         , placeholder = ""
                                         , hasSelectablePlaceholder = True
                                         , nullableOptionLabel = Just "Other"
@@ -1912,6 +2024,8 @@ suite =
                                         , disabled = False
                                         , hidden = False
                                         , unhiddenBy = Nothing
+                                        , helperText = Nothing
+                                        , requiredMessage = Nothing
                                         , placeholder = ""
                                         , hasSelectablePlaceholder = True
                                         , showDropdown = False
@@ -1958,6 +2072,8 @@ suite =
                                         , disabled = False
                                         , hidden = False
                                         , unhiddenBy = Nothing
+                                        , helperText = Nothing
+                                        , requiredMessage = Nothing
                                         , placeholder = ""
                                         , hasSelectablePlaceholder = True
                                         , decoderForOptions = DecoderForOptions.default
@@ -2003,6 +2119,8 @@ suite =
                                         , disabled = False
                                         , hidden = False
                                         , unhiddenBy = Nothing
+                                        , helperText = Nothing
+                                        , requiredMessage = Nothing
                                         , placeholder = ""
                                         , hasSelectablePlaceholder = True
                                         , showDropdown = False
@@ -2015,3 +2133,22 @@ suite =
                             )
             ]
         ]
+
+
+{-| Decodes a field and returns its helper text, required message and (string fields only) invalid message.
+-}
+messagesOf : String -> Result Decode.Error ( Maybe String, Maybe String, Maybe String )
+messagesOf json =
+    Decode.decodeString (Json.decoder (Time.millisToPosix 0) 0) json
+        |> Result.map
+            (\( _, field ) ->
+                ( Field.getHelperText field
+                , Field.getRequiredMessage field
+                , case field of
+                    Field.StringField_ stringField ->
+                        Field.getInvalidMessage stringField
+
+                    _ ->
+                        Nothing
+                )
+            )

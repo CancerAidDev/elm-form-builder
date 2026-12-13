@@ -26,6 +26,8 @@ suite =
                     , disabled = False
                     , hidden = False
                     , unhiddenBy = Nothing
+                    , helperText = Nothing
+                    , requiredMessage = Nothing
                     , placeholder = Nothing
                     }
     in
@@ -47,6 +49,8 @@ suite =
                             , disabled = False
                             , hidden = False
                             , unhiddenBy = Nothing
+                            , helperText = Nothing
+                            , requiredMessage = Nothing
                             , placeholder = Nothing
                             }
                     )
@@ -69,6 +73,8 @@ suite =
                             , disabled = False
                             , hidden = False
                             , unhiddenBy = Nothing
+                            , helperText = Nothing
+                            , requiredMessage = Nothing
                             , placeholder = Nothing
                             }
                     )
@@ -91,6 +97,8 @@ suite =
                             , disabled = False
                             , hidden = False
                             , unhiddenBy = Nothing
+                            , helperText = Nothing
+                            , requiredMessage = Nothing
                             , placeholder = Nothing
                             }
                     )

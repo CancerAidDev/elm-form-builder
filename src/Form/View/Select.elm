@@ -25,10 +25,10 @@ import Set
 
 
 {-| -}
-select : String -> Field.SelectFieldProperties {} -> Bool -> Html.Html Msg.Msg
-select key { value, required, options, hidden, placeholder, hasSelectablePlaceholder, nullableOptionLabel } disabled =
+select : String -> Field.SelectFieldProperties {} -> Bool -> Bool -> Html.Html Msg.Msg
+select key { value, required, options, hidden, placeholder, hasSelectablePlaceholder, nullableOptionLabel } disabled hasError =
     HtmlExtra.viewIf (not hidden) <|
-        Html.div [ HtmlAttributes.class "select is-fullwidth" ]
+        Html.div [ HtmlAttributes.class "select is-fullwidth", HtmlAttributes.classList [ ( "is-danger", hasError ) ] ]
             [ Html.select
                 [ HtmlAttributes.id key
                 , HtmlAttributes.name key
@@ -100,6 +100,8 @@ httpSearchableSelect key properties disabled =
                 , disabled = properties.disabled
                 , hidden = properties.hidden
                 , unhiddenBy = properties.unhiddenBy
+                , helperText = properties.helperText
+                , requiredMessage = properties.requiredMessage
                 , placeholder = properties.placeholder
                 , hasSelectablePlaceholder = properties.hasSelectablePlaceholder
                 , showDropdown = properties.showDropdown
@@ -199,8 +201,8 @@ viewSearchableOption key properties option =
 
 
 {-| -}
-httpSelect : String -> Field.HttpSelectFieldProperties -> Bool -> Html.Html Msg.Msg
-httpSelect key properties disabled =
+httpSelect : String -> Field.HttpSelectFieldProperties -> Bool -> Bool -> Html.Html Msg.Msg
+httpSelect key properties disabled hasError =
     RemoteData.map
         (\options ->
             select
@@ -217,11 +219,14 @@ httpSelect key properties disabled =
                 , disabled = properties.disabled
                 , hidden = properties.hidden
                 , unhiddenBy = properties.unhiddenBy
+                , helperText = properties.helperText
+                , requiredMessage = properties.requiredMessage
                 , placeholder = properties.placeholder
                 , hasSelectablePlaceholder = properties.hasSelectablePlaceholder
                 , nullableOptionLabel = properties.nullableOptionLabel
                 }
                 disabled
+                hasError
         )
         properties.options
         |> RemoteData.withDefault HtmlExtra.nothing

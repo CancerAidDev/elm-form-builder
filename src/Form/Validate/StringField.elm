@@ -29,22 +29,23 @@ import Form.Validate.Regex as RegexValidator
 import Form.Validate.Required as Required
 import Form.Validate.Types as Types
 import Form.Validate.UrlValidator as UrlValidator
+import Time
 
 
 {-| Validator API for a StringField being valid.
 -}
-validate : Types.Validator
-validate locale field =
+validate : Time.Posix -> Types.Validator
+validate now locale field =
     -- The nullable option (e.g. "None of these apply") is always valid
     if Field.getStringValue_ field == Field.nullableOptionValue then
         Ok field
 
     else
-        validateValue locale field
+        validateValue now locale field
 
 
-validateValue : Types.Validator
-validateValue locale field =
+validateValue : Time.Posix -> Types.Validator
+validateValue now locale field =
     let
         requiredResult =
             Required.requiredValidator locale field
@@ -86,7 +87,7 @@ validateValue locale field =
                         |> Result.andThen (RegexValidator.regexValidator regexValidation)
 
                 Field.DateField _ ->
-                    Date.dateValidator locale field
+                    Date.dateValidator now locale field
 
                 Field.SelectField { options } ->
                     Options.optionsValidator options locale field
@@ -116,26 +117,34 @@ errorToMessage : Types.ErrorToMessage
 errorToMessage locale field error =
     case error of
         Types.RequiredError ->
-            "Field is required"
+            Maybe.withDefault "Field is required" (Field.getRequiredMessage (Field.StringField_ field))
 
         Types.InvalidOption ->
             "Invalid option"
 
         Types.InvalidMobilePhoneNumber ->
-            Phone.mobileErrorToMessage locale field
+            invalidMessage field (Phone.mobileErrorToMessage locale field)
 
         Types.InvalidPhoneNumber ->
-            "Invalid phone number"
+            invalidMessage field "Invalid phone number"
 
         Types.InvalidEmail ->
-            "Invalid email address"
+            invalidMessage field "Invalid email address"
 
         Types.InvalidDate ->
             -- Only old browsers without a date picker should trigger this error
-            "Date format should be YYYY-MM-DD"
+            invalidMessage field "Date format should be YYYY-MM-DD"
+
+        Types.DateOutOfRange ->
+            invalidMessage field "Date is outside the allowed range"
 
         Types.InvalidUrl ->
-            "Invalid url"
+            invalidMessage field "Invalid url"
 
         Types.RegexIncongruence msg ->
             msg
+
+
+invalidMessage : Field.StringField -> String -> String
+invalidMessage field default =
+    Maybe.withDefault default (Field.getInvalidMessage field)

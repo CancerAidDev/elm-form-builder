@@ -11,6 +11,7 @@ import Form.Fields as FormFields
 import Regex
 import RemoteData
 import Set
+import Time
 
 
 fields : FormFields.Fields
@@ -60,6 +61,9 @@ fields =
         , FormField.emailDefault
             |> FormField.setIsRequired IsRequired.Yes
             |> FormField.setLabel "Email Address"
+            |> FormField.setHelperText "We will only use this to contact you"
+            |> FormField.setRequiredMessage "Please enter your email address"
+            |> FormField.setInvalidMessage "That doesn't look like an email address, e.g. name@example.com"
             |> FormField.setOrder order
             |> FormField.setForbiddenEmailDomains
                 [ { domain = "bigcompany.com"
@@ -144,6 +148,10 @@ fields =
             |> FormField.setDateOfBirth
             |> FormField.setIsRequired IsRequired.Nullable
             |> FormField.setLabel "Date of Birth"
+            |> FormField.setHelperText "You must be between 18 and 65 to apply"
+            |> FormField.setMinAge 18
+            |> FormField.setMaxAge 65
+            |> FormField.setInvalidMessage "You must be between 18 and 65 to apply"
             |> FormField.setOrder order
             |> FormField.date
         )
@@ -152,7 +160,10 @@ fields =
         , FormField.dateDefault
             |> FormField.setDatePast
             |> FormField.setIsRequired IsRequired.Nullable
-            |> FormField.setLabel "Claim Started"
+            |> FormField.setLabel "Date Started"
+            |> FormField.setHelperText "Cannot start before 2000"
+            |> FormField.setMinDate (Time.millisToPosix 946684800000)
+            |> FormField.setInvalidMessage "Cannot be lodged as started before 2000"
             |> FormField.setOrder order
             |> FormField.date
         )
