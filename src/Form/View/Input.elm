@@ -66,7 +66,7 @@ view time submitted locale fields key field =
     HtmlExtra.viewIf shown <|
         Html.div
             [ HtmlAttributes.class "form-input control"
-            , HtmlAttributes.classList [ ( "is-disabled", disabled ), ( "has-error", hasError ) ]
+            , HtmlAttributes.classList [ ( "is-disabled", disabled ), ( "has-error", hasError ), ( "is-medium-gap", hasMediumGap field ) ]
             , HtmlAttributesExtra.attributeIf hasError (HtmlAttributes.attribute "data-invalid" "true")
             , HtmlAttributes.class (Width.toStyle (Field.getProperties field).width)
             ]
@@ -89,7 +89,7 @@ nullableOption disabled key field =
             nullableOptionLabel
                 |> Maybe.map
                     (\title ->
-                        Html.div [ HtmlAttributes.class "mt-4" ]
+                        Html.div []
                             [ Card.card
                                 { id = key ++ "_nullable"
                                 , name = key ++ "_nullable"
@@ -162,6 +162,34 @@ isRequired field =
     Field.isRequired field == Required.Yes
 
 
+{-| Fields made of separate blocks (selectable options, or a "none of these apply" option) space
+every child at the medium gap instead of the small one. See `is-medium-gap` in form.css.
+-}
+hasMediumGap : Field.Field -> Bool
+hasMediumGap field =
+    case field of
+        Field.StringField_ (Field.RadioField _) ->
+            True
+
+        Field.StringField_ (Field.RadioCardField _) ->
+            True
+
+        Field.StringField_ (Field.SimpleField { nullableOptionLabel }) ->
+            nullableOptionLabel /= Nothing
+
+        Field.BoolField_ (Field.RadioBoolField _) ->
+            True
+
+        Field.BoolField_ (Field.RadioEnumField _) ->
+            True
+
+        Field.GroupField_ (Field.CheckboxGroupField _) ->
+            True
+
+        _ ->
+            False
+
+
 isTextArea : Field.Field -> Bool
 isTextArea field =
     case field of
@@ -177,7 +205,7 @@ isTextArea field =
 requiredLabel : Bool -> Field.Field -> Html.Html Msg.Msg
 requiredLabel disabled field =
     HtmlExtra.viewIf (isTextArea field && not disabled) <|
-        Html.p [ HtmlAttributes.class "help mb-4" ]
+        Html.p [ HtmlAttributes.class "help" ]
             (if isRequired field then
                 [ Html.span [ HtmlAttributes.class "has-text-danger" ] [ Html.text "*" ]
                 , Html.text "Required"
@@ -191,7 +219,7 @@ requiredLabel disabled field =
 labelExtraContent : LabelExtraContent.LabelExtraContent -> Html.Html Msg.Msg
 labelExtraContent { content, classes } =
     Html.div
-        [ HtmlAttributes.class <| "pb-2 " ++ Maybe.withDefault "" classes
+        [ HtmlAttributes.class <| "form-label-extra " ++ Maybe.withDefault "" classes
         ]
         (Markdown.toHtml content)
 
@@ -365,7 +393,7 @@ color key field disabled hasError =
             ]
             []
         , HtmlExtra.viewIf field.showHexValue <|
-            Html.span [ HtmlAttributes.class "ml-2 is-family-monospace" ] [ Html.text field.value ]
+            Html.span [ HtmlAttributes.class "form-hex-value is-family-monospace" ] [ Html.text field.value ]
         ]
 
 
@@ -380,15 +408,15 @@ linearScale key field disabled =
                             id =
                                 key ++ "_" ++ String.fromInt v
                         in
-                        Html.div [ HtmlAttributes.class "radio is-flex-mobile has-text-centered my-1" ]
+                        Html.div [ HtmlAttributes.class "radio is-flex-mobile has-text-centered" ]
                             [ Html.label
-                                [ HtmlAttributes.class "p-2 is-block is-clickable"
+                                [ HtmlAttributes.class "is-block is-clickable"
                                 , HtmlAttributes.for id
                                 ]
                                 [ Html.text <| String.fromInt v ]
                             , Html.input
                                 [ HtmlAttributes.id id
-                                , HtmlAttributes.class "mx-2"
+                                , HtmlAttributes.class "form-radio-input"
                                 , HtmlAttributes.type_ "radio"
                                 , HtmlAttributes.disabled disabled
                                 , HtmlAttributesExtra.attributeIf (field.value == Just v) (HtmlAttributes.checked True)
@@ -441,10 +469,10 @@ tag key field disabled hasError =
 
 viewTags : String -> Set.Set String -> Html.Html Msg.Msg
 viewTags key tags =
-    Html.div []
+    Html.div [ HtmlAttributes.class "form-tags" ]
         (List.map
             (\t ->
-                Html.span [ HtmlAttributes.class "tag is-link mr-1" ]
+                Html.span [ HtmlAttributes.class "tag is-link" ]
                     [ Html.text t
                     , Html.button
                         [ HtmlAttributes.class "delete is-small"
@@ -460,7 +488,7 @@ viewTags key tags =
 
 phone : Time.Posix -> CountryCode.CountryCode -> Bool -> Bool -> String -> Field.Field -> Html.Html Msg.Msg
 phone time code disabled hasError key field =
-    Html.div [ HtmlAttributes.class "field mb-0 has-addons" ]
+    Html.div [ HtmlAttributes.class "field has-addons" ]
         [ Html.p [ HtmlAttributes.class "control" ]
             [ Html.span [ HtmlAttributes.class "button is-static" ] [ Html.text (Phone.phonePrefix code) ] ]
         , Html.p [ HtmlAttributes.class "control is-expanded" ]
@@ -470,7 +498,7 @@ phone time code disabled hasError key field =
 
 checkboxGroup : String -> Field.CheckboxGroupFieldProperties -> Bool -> Html.Html Msg.Msg
 checkboxGroup key properties disabled =
-    Html.div [ HtmlAttributes.class "checkbox-group is-flex is-flex-direction-column is-gap-2" ]
+    Html.div [ HtmlAttributes.class "checkbox-group form-options" ]
         (List.map
             (\groupCheckbox ->
                 checkbox (Msg.UpdateCheckboxGroupField key groupCheckbox.key) groupCheckbox disabled
@@ -488,7 +516,7 @@ checkbox toMsg field disabled =
     Html.div [ HtmlAttributes.class "control" ]
         [ Html.label [ HtmlAttributes.class "checkbox is-flex is-align-items-start" ]
             [ Html.input
-                [ HtmlAttributes.class "mt-1 mr-3"
+                [ HtmlAttributes.class "form-checkbox-input"
                 , HtmlAttributes.disabled disabled
                 , HtmlAttributes.type_ "checkbox"
                 , HtmlAttributes.checked field.value
@@ -501,7 +529,7 @@ checkbox toMsg field disabled =
 
 
 {-| The text under the input: the error when there is one (it replaces the helper text),
-otherwise the helper text. An empty paragraph keeps the layout stable when there is neither.
+otherwise the helper text. Nothing is rendered when there is neither.
 -}
 helpText : Maybe String -> Maybe String -> Html.Html Msg.Msg
 helpText errorMessage helperText =
@@ -513,7 +541,7 @@ helpText errorMessage helperText =
             Html.p [ HtmlAttributes.class "help" ] [ Html.text helper ]
 
         ( Nothing, Nothing ) ->
-            Html.p [ HtmlAttributes.class "help is-danger" ] []
+            HtmlExtra.nothing
 
 
 validationError : Time.Posix -> Locale.Locale -> Fields.Fields -> Field.Field -> Maybe String

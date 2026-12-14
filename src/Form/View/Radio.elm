@@ -44,7 +44,7 @@ viewRadioOption key { default, direction, value, disabled, hidden } enabledByDis
         optionDiv
             direction
             [ Html.input
-                [ HtmlAttributes.class "mx-2"
+                [ HtmlAttributes.class "form-radio-input"
                 , HtmlAttributes.type_ "radio"
                 , HtmlAttributes.disabled (disabled || enabledByDisabled)
                 , HtmlAttributes.id id
@@ -63,9 +63,9 @@ radioCard : String -> Field.RadioCardFieldProperties -> Bool -> Html.Html Msg.Ms
 radioCard key { default, value, disabled, hidden, options } enabledByDisabled =
     HtmlExtra.viewIf (not hidden) <|
         radioCardContainer key
-            (List.indexedMap
-                (\index option ->
-                    Html.div [ HtmlAttributes.classList [ ( "mt-4", index > 0 ) ] ]
+            (List.map
+                (\option ->
+                    Html.div []
                         [ Card.imageCard
                             { id = key ++ "_" ++ option.value
                             , name = key
@@ -103,7 +103,7 @@ viewRadioBoolOption key { value, disabled, hidden } enabledByDisabled option =
         optionDiv
             Direction.Column
             [ Html.input
-                [ HtmlAttributes.class "mx-2"
+                [ HtmlAttributes.class "form-radio-input"
                 , HtmlAttributes.type_ "radio"
                 , HtmlAttributes.disabled (disabled || enabledByDisabled)
                 , HtmlAttributes.id id
@@ -135,7 +135,7 @@ viewRadioEnumOption key { default, value, disabled, hidden } enabledByDisabled o
         optionDiv
             Direction.Column
             [ Html.input
-                [ HtmlAttributes.class "mx-2"
+                [ HtmlAttributes.class "form-radio-input"
                 , HtmlAttributes.type_ "radio"
                 , HtmlAttributes.disabled (disabled || enabledByDisabled)
                 , HtmlAttributes.id id
@@ -151,7 +151,8 @@ viewRadioEnumOption key { default, value, disabled, hidden } enabledByDisabled o
 radioCardContainer : String -> List (Html.Html Msg.Msg) -> Html.Html Msg.Msg
 radioCardContainer key =
     Html.div
-        [ HtmlAttributes.attribute "role" "radiogroup"
+        [ HtmlAttributes.class "form-options"
+        , HtmlAttributes.attribute "role" "radiogroup"
         , Aria.labelledBy key
         ]
 
@@ -159,7 +160,7 @@ radioCardContainer key =
 radioContainer : String -> List (Html.Html Msg.Msg) -> Html.Html Msg.Msg
 radioContainer key =
     Html.div
-        [ HtmlAttributes.class "control m-0"
+        [ HtmlAttributes.class "control form-options"
         , HtmlAttributes.attribute "role" "radiogroup"
         , Aria.labelledBy key
         ]
@@ -168,7 +169,7 @@ radioContainer key =
 optionDiv : Direction.Direction -> List (Html.Html Msg.Msg) -> Html.Html Msg.Msg
 optionDiv direction =
     Html.div
-        [ HtmlAttributes.class "radio column my-2"
+        [ HtmlAttributes.class "radio column"
         , HtmlAttributes.class <|
             case direction of
                 Direction.Row ->
