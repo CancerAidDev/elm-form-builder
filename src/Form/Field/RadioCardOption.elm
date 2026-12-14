@@ -5,11 +5,11 @@ module Form.Field.RadioCardOption exposing (RadioCardOption, Variant, decoder, r
 JSON keys:
 
   - `value`, `label`: required
-  - `labelImg`: image shown instead of the label text (the label is its alt text)
+  - `labelImage`: image shown instead of the label text (the label is its alt text)
   - `description`: text under the label
   - `backgroundImage`: image behind the card
   - `selectedBackgroundImage`: replaces `backgroundImage` when selected. If missing, the selected colour is overlaid on `backgroundImage`.
-  - `variants`: content replacing the above when a `when` condition on another field is met (first match wins)
+  - `variants`: `label` and `description` replacing the above when a `when` condition on another field is met (first match wins)
 
 
 # Option
@@ -29,7 +29,7 @@ import Maybe.Extra as MaybeExtra
 type alias RadioCardOption =
     { value : String
     , label : String
-    , labelImg : Maybe String
+    , labelImage : Maybe String
     , description : Maybe String
     , backgroundImage : Maybe String
     , selectedBackgroundImage : Maybe String
@@ -41,10 +41,7 @@ type alias RadioCardOption =
 type alias Variant =
     { when : Condition.Condition
     , label : Maybe String
-    , labelImg : Maybe String
     , description : Maybe String
-    , backgroundImage : Maybe String
-    , selectedBackgroundImage : Maybe String
     }
 
 
@@ -54,7 +51,7 @@ decoder =
     Decode.succeed RadioCardOption
         |> DecodePipeline.required "value" Decode.string
         |> DecodePipeline.required "label" Decode.string
-        |> DecodePipeline.optional "labelImg" (Decode.map Just Decode.string) Nothing
+        |> DecodePipeline.optional "labelImage" (Decode.map Just Decode.string) Nothing
         |> DecodePipeline.optional "description" (Decode.map Just Decode.string) Nothing
         |> DecodePipeline.optional "backgroundImage" (Decode.map Just Decode.string) Nothing
         |> DecodePipeline.optional "selectedBackgroundImage" (Decode.map Just Decode.string) Nothing
@@ -66,10 +63,7 @@ variantDecoder =
     Decode.succeed Variant
         |> DecodePipeline.required "when" Condition.decoder
         |> DecodePipeline.optional "label" (Decode.map Just Decode.string) Nothing
-        |> DecodePipeline.optional "labelImg" (Decode.map Just Decode.string) Nothing
         |> DecodePipeline.optional "description" (Decode.map Just Decode.string) Nothing
-        |> DecodePipeline.optional "backgroundImage" (Decode.map Just Decode.string) Nothing
-        |> DecodePipeline.optional "selectedBackgroundImage" (Decode.map Just Decode.string) Nothing
 
 
 {-| The option with its first matching variant applied.
@@ -80,10 +74,7 @@ resolve lookup option =
         Just variant ->
             { option
                 | label = Maybe.withDefault option.label variant.label
-                , labelImg = MaybeExtra.or variant.labelImg option.labelImg
                 , description = MaybeExtra.or variant.description option.description
-                , backgroundImage = MaybeExtra.or variant.backgroundImage option.backgroundImage
-                , selectedBackgroundImage = MaybeExtra.or variant.selectedBackgroundImage option.selectedBackgroundImage
             }
 
         Nothing ->

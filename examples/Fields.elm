@@ -505,7 +505,7 @@ fields =
             options =
                 [ { value = "labelAndDescription"
                   , label = "Label and description"
-                  , labelImg = Nothing
+                  , labelImage = Nothing
                   , description = Just "Description shown under the label"
                   , backgroundImage = Nothing
                   , selectedBackgroundImage = Nothing
@@ -513,7 +513,7 @@ fields =
                   }
                 , { value = "labelOnly"
                   , label = "Label only"
-                  , labelImg = Nothing
+                  , labelImage = Nothing
                   , description = Nothing
                   , backgroundImage = Nothing
                   , selectedBackgroundImage = Nothing
@@ -521,7 +521,7 @@ fields =
                   }
                 , { value = "selectedBackground"
                   , label = "Label image, background and selected background"
-                  , labelImg = Just "https://placehold.co/160x48/honeydew/blue?text=Label+image"
+                  , labelImage = Just "https://placehold.co/160x48/honeydew/blue?text=Label+image"
                   , description = Just "The selected background image replaces the background image"
                   , backgroundImage = Just "https://placehold.co/600x200/honeydew/honeydew"
                   , selectedBackgroundImage = Just "https://placehold.co/600x200/lightgreen/lightgreen"
@@ -529,7 +529,7 @@ fields =
                   }
                 , { value = "overlay"
                   , label = "Label image and background (selected colour overlay)"
-                  , labelImg = Just "https://placehold.co/160x48/plum/blue?text=Label+image"
+                  , labelImage = Just "https://placehold.co/160x48/plum/blue?text=Label+image"
                   , description = Just "No selected background image, so the selected colour is overlaid on the background image"
                   , backgroundImage = Just "https://placehold.co/600x200/plum/plum"
                   , selectedBackgroundImage = Nothing
@@ -552,23 +552,20 @@ fields =
             |> FormField.radioCard
                 [ { value = "a"
                   , label = "Option A"
-                  , labelImg = Nothing
+                  , labelImage = Nothing
                   , description = Just "Description A"
                   , backgroundImage = Nothing
                   , selectedBackgroundImage = Nothing
                   , variants =
                         [ { when = Condition.Equals "radioCardGroup" "labelOnly"
                           , label = Just "Option A (variant)"
-                          , labelImg = Nothing
                           , description = Just "Description A (variant)"
-                          , backgroundImage = Nothing
-                          , selectedBackgroundImage = Nothing
                           }
                         ]
                   }
                 , { value = "b"
                   , label = "Option B"
-                  , labelImg = Nothing
+                  , labelImage = Nothing
                   , description = Just "Description B"
                   , backgroundImage = Nothing
                   , selectedBackgroundImage = Nothing

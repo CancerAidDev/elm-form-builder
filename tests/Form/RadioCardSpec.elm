@@ -22,7 +22,7 @@ fieldsJson required =
       { "type": "radio_card", "required": """ ++ required ++ """, "key": "f", "label": "F", "width": "100%",
         "options": [
           { "value": "a", "label": "A", "description": "Desc A", "backgroundImage": "bg.png" },
-          { "value": "b", "label": "B", "labelImg": "b.png" }
+          { "value": "b", "label": "B", "labelImage": "b.png" }
         ] }
     ]"""
 
@@ -79,14 +79,14 @@ decodeFields json =
 
 
 card :
-    { selected : Bool, labelImg : Maybe String, description : Maybe String, backgroundImage : Maybe String, selectedBackgroundImage : Maybe String }
+    { selected : Bool, labelImage : Maybe String, description : Maybe String, backgroundImage : Maybe String, selectedBackgroundImage : Maybe String }
     -> Query.Single Msg.Msg
-card { selected, labelImg, description, backgroundImage, selectedBackgroundImage } =
+card { selected, labelImage, description, backgroundImage, selectedBackgroundImage } =
     Card.imageCard
         { id = "f_a"
         , name = "f"
         , title = "A"
-        , labelImg = labelImg
+        , labelImage = labelImage
         , description = description
         , backgroundImage = backgroundImage
         , selectedBackgroundImage = selectedBackgroundImage
@@ -97,9 +97,9 @@ card { selected, labelImg, description, backgroundImage, selectedBackgroundImage
         |> Query.fromHtml
 
 
-plain : { selected : Bool, labelImg : Maybe String, description : Maybe String, backgroundImage : Maybe String, selectedBackgroundImage : Maybe String }
+plain : { selected : Bool, labelImage : Maybe String, description : Maybe String, backgroundImage : Maybe String, selectedBackgroundImage : Maybe String }
 plain =
-    { selected = False, labelImg = Nothing, description = Nothing, backgroundImage = Nothing, selectedBackgroundImage = Nothing }
+    { selected = False, labelImage = Nothing, description = Nothing, backgroundImage = Nothing, selectedBackgroundImage = Nothing }
 
 
 suite : Test.Test
@@ -225,7 +225,7 @@ suite =
                             ]
             , Test.test "label image replaces the title text and uses the label as alt" <|
                 \_ ->
-                    card { plain | labelImg = Just "l.png" }
+                    card { plain | labelImage = Just "l.png" }
                         |> Expect.all
                             [ Query.find [ Selector.tag "img" ]
                                 >> Query.has [ Selector.attribute (Html.Attributes.alt "A") ]
