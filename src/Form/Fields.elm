@@ -224,19 +224,21 @@ updateConditionalOptionsFields fields =
 
                                 _ ->
                                     True
-
-                        defaulted =
-                            Field.resetValueToDefault field
                     in
                     if isAllowed field then
                         field
 
-                    else if isAllowed defaulted then
-                        defaulted
-
                     else
-                        -- the default isn't one of the options shown, so leave nothing selected
-                        Field.updateStringValue "" field
+                        let
+                            defaulted =
+                                Field.resetValueToDefault field
+                        in
+                        if isAllowed defaulted then
+                            defaulted
+
+                        else
+                            -- the default isn't one of the options shown, so leave nothing selected
+                            Field.updateStringValue "" field
 
                 _ ->
                     field
