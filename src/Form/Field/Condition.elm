@@ -1,17 +1,8 @@
 module Form.Field.Condition exposing (Condition(..), decoder, evaluate)
 
-{-| A condition on the string value of another field.
+{-| A condition on the string value of another field, e.g. `{ "field": "otherField", "equals": "x" }`.
 
-JSON, either a single condition or `any` / `all` of conditions (nestable):
-
-  - `{ "dependsOn": "otherField", "equals": "x" }`
-  - `{ "dependsOn": "otherField", "notEquals": "x" }`
-  - `{ "any": [ ... ] }`
-  - `{ "all": [ ... ] }`
-
-`dependsOn` and `equals` / `notEquals` are required.
-
-Only string values are compared. This is generic, so it can be reused by any field that needs a condition.
+Also `notEquals`, and `any` / `all` of nested conditions. Generic, so any field or option can reuse it.
 
 
 # Condition
@@ -23,8 +14,7 @@ Only string values are compared. This is generic, so it can be reused by any fie
 import Json.Decode as Decode
 
 
-{-| `Equals key value`, `NotEquals key value`: `key` is the field depended on.
--}
+{-| -}
 type Condition
     = Equals String String
     | NotEquals String String
@@ -38,13 +28,12 @@ decoder =
     Decode.oneOf
         [ Decode.field "any" (Decode.list (Decode.lazy (\_ -> decoder))) |> Decode.map Any
         , Decode.field "all" (Decode.list (Decode.lazy (\_ -> decoder))) |> Decode.map All
-        , Decode.map2 Equals (Decode.field "dependsOn" Decode.string) (Decode.field "equals" Decode.string)
-        , Decode.map2 NotEquals (Decode.field "dependsOn" Decode.string) (Decode.field "notEquals" Decode.string)
+        , Decode.map2 Equals (Decode.field "field" Decode.string) (Decode.field "equals" Decode.string)
+        , Decode.map2 NotEquals (Decode.field "field" Decode.string) (Decode.field "notEquals" Decode.string)
         ]
 
 
-{-| Evaluate using a lookup of field key to its string value.
-A field with no value never equals anything, so `Equals` is False and `NotEquals` is True.
+{-| A field with no value never equals anything.
 -}
 evaluate : (String -> Maybe String) -> Condition -> Bool
 evaluate lookup condition =

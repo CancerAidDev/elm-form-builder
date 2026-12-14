@@ -3,7 +3,7 @@ module Form.Field exposing
     , CommonFieldProperties, ColorFieldProperties, DateFieldProperties, SimpleFieldProperties, SelectFieldProperties, SearchableSelectFieldProperties, HttpSelectFieldProperties, HttpSearchableSelectFieldProperties, MultiSelectFieldProperties, SearchableMultiSelectFieldProperties, MultiHttpSelectFieldProperties, RadioFieldProperties, RadioCardFieldProperties, BoolFieldProperties, CheckboxFieldProperties, RadioBoolFieldProperties, RadioEnumFieldProperties, StringFieldProperties, TagFieldProperties, FieldProperties, IntegerFieldProperties, SimpleIntegerFieldProperties, LinearScaleFieldProperties, GroupFieldProperties, GroupCheckbox, CheckboxGroupFieldProperties
     , ageDefault, integerDefault, linearScaleDefault, checkboxDefault, checkboxGroupDefault, colorDefault, dateDefault, emailDefault, httpSelectDefault, searchableSelectDefault, httpSearchableSelectDefault, multiHttpSelectDefault, multiSelectDefault, phoneDefault, timeDefault, radioBoolDefault, radioDefault, radioCardDefault, radioEnumDefault, searchableMultiSelectDefault, selectDefault, tagDefault, textAreaDefault, textDefault, urlDefault
     , integer, linearScale, checkbox, checkboxGroup, color, date, httpSelect, text, multiHttpSelect, multiSelect, radio, radioCard, radioBool, radioEnum, searchableSelect, httpSearchableSelect, searchableMultiSelect, select, tag, url, phone, time, textArea, email
-    , setDateDefault, setDateFuture, setDateOfBirth, setDatePast, setMinDate, setMaxDate, setMinAge, setMaxAge, setMinDateOffset, setMaxDateOffset, setMin, setMax, setMinScale, setMaxScale, setLeftLabel, setRightLabel, setDefault, setDirection, setDisabled, setEnabledBy, setForbiddenEmailDomains, setHelperText, setHidden, setInvalidMessage, setIsRequired, setLabel, setLabelExtraContent, setNullableOptionLabel, setOptions, setConditionalOptions, setOrder, setPlaceholder, setRegexValidation, setRemoteUrl, setRequiredMessage, setSearchableOptions, setSelectablePlaceholder, setShowHexValue, setTagsInputBar, setUnhiddenBy, setValue, setWidth
+    , setDateDefault, setDateFuture, setDateOfBirth, setDatePast, setMinDate, setMaxDate, setMinAge, setMaxAge, setMinDateOffset, setMaxDateOffset, setMin, setMax, setMinScale, setMaxScale, setLeftLabel, setRightLabel, setDefault, setDirection, setDisabled, setEnabledBy, setForbiddenEmailDomains, setHelperText, setHidden, setInvalidMessage, setIsRequired, setLabel, setLabelExtraContent, setNullableOptionLabel, setOptions, setOrder, setPlaceholder, setRegexValidation, setRemoteUrl, setRequiredMessage, setSearchableOptions, setSelectablePlaceholder, setShowHexValue, setTagsInputBar, setUnhiddenBy, setValue, setWidth
     , nullableOptionValue
     , getBoolProperties, getCheckboxGroupTypes, getEnabledBy, getUnhiddenBy, getHelperText, getRequiredMessage, getInvalidMessage, getLabel, getLabelExtraContent, getIntegerValue, getOrder, getProperties, getStringType, getStringValue, getStringValue_, getParsedDateValue_, getMultiStringValue_, getType, getUrl, getMax, getMin, getDecoderForOptions
     , resetValueToDefault, updateBoolValue, updateCheckboxValue_, updateCheckboxGroupValue, updateIntegerValue, updateIntegerValue_, updateRadioBoolValue, updateRadioBoolValue_, updateRadioEnumValue, updateRadioEnumValue_, updateRemoteOptions, updateStringValue, updateParsedDateValue, updateStringDisabled, updateMultiStringOption, updateStringValue_, updateMultiStringValue_, updateShowDropdown, maybeUpdateStringValue, updateTagsInputBarValue, updateTagsValue, updateTagsValue_, updateSearchableSelectInput
@@ -38,7 +38,7 @@ module Form.Field exposing
 
 # Construction Property Setters
 
-@docs setDateDefault, setDateFuture, setDateOfBirth, setDatePast, setMinDate, setMaxDate, setMinAge, setMaxAge, setMinDateOffset, setMaxDateOffset, setMin, setMax, setMinScale, setMaxScale, setLeftLabel, setRightLabel, setDefault, setDirection, setDisabled, setEnabledBy, setForbiddenEmailDomains, setHelperText, setHidden, setInvalidMessage, setIsRequired, setLabel, setLabelExtraContent, setNullableOptionLabel, setOptions, setConditionalOptions, setOrder, setPlaceholder, setRegexValidation, setRemoteUrl, setRequiredMessage, setSearchableOptions, setSelectablePlaceholder, setShowHexValue, setTagsInputBar, setUnhiddenBy, setValue, setWidth
+@docs setDateDefault, setDateFuture, setDateOfBirth, setDatePast, setMinDate, setMaxDate, setMinAge, setMaxAge, setMinDateOffset, setMaxDateOffset, setMin, setMax, setMinScale, setMaxScale, setLeftLabel, setRightLabel, setDefault, setDirection, setDisabled, setEnabledBy, setForbiddenEmailDomains, setHelperText, setHidden, setInvalidMessage, setIsRequired, setLabel, setLabelExtraContent, setNullableOptionLabel, setOptions, setOrder, setPlaceholder, setRegexValidation, setRemoteUrl, setRequiredMessage, setSearchableOptions, setSelectablePlaceholder, setShowHexValue, setTagsInputBar, setUnhiddenBy, setValue, setWidth
 
 @docs nullableOptionValue
 
@@ -69,7 +69,6 @@ module Form.Field exposing
 
 -}
 
-import Form.Field.ConditionalOptions as ConditionalOptions
 import Form.Field.DecoderForOptions as DecoderForOptions exposing (DecoderForOptions)
 import Form.Field.Direction as Direction
 import Form.Field.FieldType as FieldType
@@ -459,7 +458,6 @@ In addition to the common builders, the following are available:
 
   - `setDefault String`
   - `setOptions (List RadioCardOption.RadioCardOption)`
-  - `setConditionalOptions (List (ConditionalOptions.ConditionalOptions RadioCardOption.RadioCardOption))`
 
 Common builders:
 
@@ -467,7 +465,6 @@ Common builders:
   - `setLabel String`
   - `setLabelExtraContent LabelExtraContent.LabelExtraContent`
   - `setOptions (List RadioCardOption.RadioCardOption)`
-  - `setConditionalOptions (List (ConditionalOptions.ConditionalOptions RadioCardOption.RadioCardOption))`
   - `setWidth Width.Width`
   - `setEnabledBy String`
   - `setOrder Int`
@@ -871,14 +868,6 @@ setDefault default field =
 setOptions : o -> FieldProperties { a | options : o } -> FieldProperties { a | options : o }
 setOptions options field =
     { field | options = options }
-
-
-{-| Options shown instead of the base `options` when a condition on another field is met.
-Currently only used by radio card; any field with `options` could adopt it.
--}
-setConditionalOptions : c -> FieldProperties { a | conditionalOptions : c } -> FieldProperties { a | conditionalOptions : c }
-setConditionalOptions conditionalOptions field =
-    { field | conditionalOptions = conditionalOptions }
 
 
 {-| -}
@@ -1787,7 +1776,6 @@ radioCardDefault =
     , value = ""
     , default = Nothing
     , options = []
-    , conditionalOptions = []
     }
 
 
@@ -2133,7 +2121,7 @@ type alias MultiHttpSelectFieldProperties =
 
 {-| -}
 type alias RadioCardFieldProperties =
-    StringFieldProperties { default : Maybe String, options : List RadioCardOption.RadioCardOption, conditionalOptions : List (ConditionalOptions.ConditionalOptions RadioCardOption.RadioCardOption) }
+    StringFieldProperties { default : Maybe String, options : List RadioCardOption.RadioCardOption }
 
 
 {-| -}

@@ -10,7 +10,6 @@ module Form.Field.Json exposing (decoder)
 -}
 
 import Form.Field as Field
-import Form.Field.ConditionalOptions as ConditionalOptions
 import Form.Field.DecoderForOptions as DecoderForOptions
 import Form.Field.Direction as Direction
 import Form.Field.FieldType as FieldType
@@ -330,7 +329,6 @@ type alias JsonRadioCardFieldProperties =
     , enabledBy : Maybe String
     , default : Maybe String
     , options : List RadioCardOption.RadioCardOption
-    , conditionalOptions : List (ConditionalOptions.ConditionalOptions RadioCardOption.RadioCardOption)
     , disabled : Maybe Bool
     , hidden : Maybe Bool
     , unhiddenBy : Maybe String
@@ -747,7 +745,7 @@ toField time order field =
                     }
             )
 
-        JsonRadioCardField { required, key, label, labelExtraContent, width, default, enabledBy, options, conditionalOptions, disabled, hidden, unhiddenBy, helperText, requiredMessage } ->
+        JsonRadioCardField { required, key, label, labelExtraContent, width, default, enabledBy, options, disabled, hidden, unhiddenBy, helperText, requiredMessage } ->
             ( key
             , Field.StringField_ <|
                 Field.RadioCardField
@@ -759,7 +757,6 @@ toField time order field =
                     , order = order
                     , default = default
                     , options = options
-                    , conditionalOptions = conditionalOptions
                     , value = Maybe.withDefault "" default
                     , disabled = Maybe.withDefault False disabled
                     , hidden = Maybe.withDefault False hidden
@@ -1249,7 +1246,6 @@ decoderRadioCardJson =
         |> DecodePipeline.optional "enabledBy" (Decode.map Just Decode.string) Nothing
         |> DecodePipeline.optional "default" (Decode.maybe Decode.string) Nothing
         |> DecodePipeline.required "options" (Decode.list RadioCardOption.decoder)
-        |> DecodePipeline.optional "conditionalOptions" (Decode.list (ConditionalOptions.decoder RadioCardOption.decoder)) []
         |> DecodePipeline.optional "disabled" (Decode.map Just Decode.bool) Nothing
         |> DecodePipeline.optional "hidden" (Decode.map Just Decode.bool) Nothing
         |> DecodePipeline.optional "unhiddenBy" (Decode.map Just Decode.string) Nothing
