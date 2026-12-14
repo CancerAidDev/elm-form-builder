@@ -73,7 +73,18 @@ view time submitted locale fields key field =
             [ label key field disabled
             , HtmlExtra.viewMaybe labelExtraContent maybeLabelExtraContent
             , requiredLabel disabled field
-            , control time locale disabled hasError key field
+            , control time
+                locale
+                disabled
+                hasError
+                key
+                (case field of
+                    Field.StringField_ stringField ->
+                        Field.StringField_ (Fields.resolveStringFieldOptions fields stringField)
+
+                    _ ->
+                        field
+                )
             , nullableOption disabled key field
             , helpText errorMessage (Field.getHelperText field)
             ]
