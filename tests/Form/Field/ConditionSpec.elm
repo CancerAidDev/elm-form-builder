@@ -1,8 +1,7 @@
-module Form.Field.ConditionalOptionsSpec exposing (suite)
+module Form.Field.ConditionSpec exposing (suite)
 
 import Expect
 import Form.Field.Condition as Condition
-import Form.Field.ConditionalOptions as ConditionalOptions
 import Json.Decode as Decode
 import Test
 
@@ -22,26 +21,26 @@ lookup key =
 
 suite : Test.Test
 suite =
-    Test.describe "Condition and ConditionalOptions"
+    Test.describe "Form.Field.Condition"
         [ Test.test "decodes a single condition without any/all" <|
             \_ ->
-                Decode.decodeString Condition.decoder """{ "dependsOn": "other", "equals": "x" }"""
+                Decode.decodeString Condition.decoder """{ "field": "other", "equals": "x" }"""
                     |> Expect.equal (Ok (Condition.Equals "other" "x"))
         , Test.test "decodes notEquals" <|
             \_ ->
-                Decode.decodeString Condition.decoder """{ "dependsOn": "other", "notEquals": "x" }"""
+                Decode.decodeString Condition.decoder """{ "field": "other", "notEquals": "x" }"""
                     |> Expect.equal (Ok (Condition.NotEquals "other" "x"))
         , Test.test "decodes nested any/all" <|
             \_ ->
-                Decode.decodeString Condition.decoder """{ "any": [ { "all": [ { "dependsOn": "a", "equals": "1" } ] }, { "dependsOn": "b", "equals": "2" } ] }"""
+                Decode.decodeString Condition.decoder """{ "any": [ { "all": [ { "field": "a", "equals": "1" } ] }, { "field": "b", "equals": "2" } ] }"""
                     |> Expect.equal (Ok (Condition.Any [ Condition.All [ Condition.Equals "a" "1" ], Condition.Equals "b" "2" ]))
-        , Test.test "fails without dependsOn" <|
+        , Test.test "fails without field" <|
             \_ ->
                 Decode.decodeString Condition.decoder """{ "equals": "x" }"""
                     |> Expect.err
         , Test.test "fails without equals/notEquals" <|
             \_ ->
-                Decode.decodeString Condition.decoder """{ "dependsOn": "other" }"""
+                Decode.decodeString Condition.decoder """{ "field": "other" }"""
                     |> Expect.err
         , Test.test "equals matches the value" <|
             \_ -> Condition.evaluate lookup (Condition.Equals "other" "x") |> Expect.equal True
@@ -59,21 +58,4 @@ suite =
                 , Condition.evaluate lookup (Condition.All [ Condition.Equals "other" "x", Condition.Equals "other" "y" ])
                 ]
                     |> Expect.equal [ True, False ]
-        , Test.test "resolve uses the first matching entry" <|
-            \_ ->
-                ConditionalOptions.resolve lookup
-                    [ "base" ]
-                    [ { when = Condition.Equals "other" "y", options = [ "no" ] }
-                    , { when = Condition.Equals "other" "x", options = [ "first" ] }
-                    , { when = Condition.Equals "other" "x", options = [ "second" ] }
-                    ]
-                    |> Expect.equal [ "first" ]
-        , Test.test "resolve falls back to the base options" <|
-            \_ ->
-                ConditionalOptions.resolve lookup [ "base" ] [ { when = Condition.Equals "other" "y", options = [ "no" ] } ]
-                    |> Expect.equal [ "base" ]
-        , Test.test "decodes conditional options" <|
-            \_ ->
-                Decode.decodeString (ConditionalOptions.decoder Decode.string) """{ "when": { "dependsOn": "other", "equals": "x" }, "options": [ "c" ] }"""
-                    |> Expect.equal (Ok { when = Condition.Equals "other" "x", options = [ "c" ] })
         ]
