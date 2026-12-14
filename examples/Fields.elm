@@ -2,6 +2,7 @@ module Fields exposing (..)
 
 import Dict
 import Form.Field as FormField
+import Form.Field.Condition as Condition
 import Form.Field.Direction as Direction
 import Form.Field.GroupCheckboxType as GroupCheckboxType
 import Form.Field.RadioCardOption as RadioCardOption
@@ -537,6 +538,22 @@ fields =
             |> FormField.setLabel "Radio card"
             |> FormField.setOrder order
             |> FormField.radioCard options
+        )
+    , \order ->
+        ( "conditionalRadioCard"
+        , FormField.radioCardDefault
+            |> FormField.setIsRequired IsRequired.No
+            |> FormField.setLabel "Conditional radio card (options change when the radio card above is 'Label only')"
+            |> FormField.setOrder order
+            |> FormField.setConditionalOptions
+                [ { when = Condition.Equals "radioCardGroup" "labelOnly"
+                  , options = [ { value = "c", label = "Option C", labelImg = Nothing, description = Nothing, backgroundImage = Nothing, selectedBackgroundImage = Nothing } ]
+                  }
+                ]
+            |> FormField.radioCard
+                [ { value = "a", label = "Option A", labelImg = Nothing, description = Nothing, backgroundImage = Nothing, selectedBackgroundImage = Nothing }
+                , { value = "b", label = "Option B", labelImg = Nothing, description = Nothing, backgroundImage = Nothing, selectedBackgroundImage = Nothing }
+                ]
         )
     , \order ->
         ( "optionalTextArea"
