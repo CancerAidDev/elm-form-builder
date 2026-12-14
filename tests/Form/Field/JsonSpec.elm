@@ -725,6 +725,7 @@ suite =
                                             [ { value = "a", label = "Option A", labelImg = Nothing, description = Nothing, backgroundImage = Nothing, selectedBackgroundImage = Nothing }
                                             , { value = "b", label = "Option B", labelImg = Nothing, description = Nothing, backgroundImage = Nothing, selectedBackgroundImage = Nothing }
                                             ]
+                                        , conditionalOptions = []
                                         , value = ""
                                         , disabled = False
                                         , hidden = False
@@ -783,6 +784,7 @@ suite =
                                               , selectedBackgroundImage = Just "selected.png"
                                               }
                                             ]
+                                        , conditionalOptions = []
                                         , value = "a"
                                         , disabled = True
                                         , hidden = True

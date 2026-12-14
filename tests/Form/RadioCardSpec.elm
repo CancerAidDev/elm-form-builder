@@ -27,6 +27,29 @@ fieldsJson required =
     ]"""
 
 
+conditionalJson : String
+conditionalJson =
+    """[
+      { "type": "text", "required": false, "key": "other", "label": "Other", "width": "100%" },
+      { "type": "radio_card", "required": true, "key": "f", "label": "F", "width": "100%",
+        "options": [ { "value": "a", "label": "A" }, { "value": "b", "label": "B" } ],
+        "conditionalOptions": [
+          { "when": { "dependsOn": "other", "equals": "x" }, "options": [ { "value": "c", "label": "C" } ] }
+        ] }
+    ]"""
+
+
+conditionalFields : String -> Fields.Fields
+conditionalFields otherValue =
+    decodeFields conditionalJson
+        |> Fields.updateStringField "other" otherValue
+
+
+valueOf : Fields.Fields -> Maybe String
+valueOf fields =
+    Dict.get "f" fields |> Maybe.andThen Field.getStringValue
+
+
 decodeFields : String -> Fields.Fields
 decodeFields json =
     Decode.decodeString (Fields.decoder (Time.millisToPosix 0)) json
@@ -60,7 +83,103 @@ plain =
 suite : Test.Test
 suite =
     Test.describe "Radio card field"
-        [ Test.test "decodes as a radio card field with its options" <|
+        [ Test.test "validates against the options currently shown" <|
+            \_ ->
+                let
+                    isValidWith otherValue option =
+                        conditionalFields otherValue
+                            |> Fields.updateOptionField "f" { value = option, label = Nothing }
+                            |> Validate.isValid (Time.millisToPosix 0) Locale.enAU
+                in
+                [ isValidWith "x" "c", isValidWith "x" "a", isValidWith "" "a", isValidWith "" "c" ]
+                    |> Expect.equal [ True, False, True, False ]
+        , Test.test "selection resets when it is no longer an option" <|
+            \_ ->
+                conditionalFields ""
+                    |> Fields.updateOptionField "f" { value = "a", label = Nothing }
+                    |> Fields.updateStringField "other" "x"
+                    |> valueOf
+                    |> Expect.equal (Just "")
+        , Test.test "selection resets when the field it depends on is an option field and changes" <|
+            \_ ->
+                conditionalFields "x"
+                    |> Fields.updateOptionField "f" { value = "c", label = Nothing }
+                    |> Fields.updateOptionField "other" { value = "y", label = Nothing }
+                    |> Fields.updateOptionField "other" { value = "x", label = Nothing }
+                    |> valueOf
+                    |> Expect.equal (Just "")
+        , Test.test "reset cascades to a radio card depending on a radio card that was reset" <|
+            \_ ->
+                let
+                    json =
+                        """[
+                          { "type": "text", "required": false, "key": "other", "label": "Other", "width": "100%" },
+                          { "type": "radio_card", "required": false, "key": "f", "label": "F", "width": "100%",
+                            "options": [ { "value": "a", "label": "A" } ],
+                            "conditionalOptions": [
+                              { "when": { "dependsOn": "other", "equals": "x" }, "options": [ { "value": "c", "label": "C" } ] }
+                            ] },
+                          { "type": "radio_card", "required": false, "key": "g", "label": "G", "width": "100%",
+                            "options": [ { "value": "p", "label": "P" } ],
+                            "conditionalOptions": [
+                              { "when": { "dependsOn": "f", "equals": "c" }, "options": [ { "value": "z", "label": "Z" } ] }
+                            ] }
+                        ]"""
+                in
+                decodeFields json
+                    |> Fields.updateStringField "other" "x"
+                    |> Fields.updateOptionField "f" { value = "c", label = Nothing }
+                    |> Fields.updateOptionField "g" { value = "z", label = Nothing }
+                    |> Fields.updateStringField "other" "y"
+                    |> (\fields -> ( valueOf fields, Dict.get "g" fields |> Maybe.andThen Field.getStringValue ))
+                    |> Expect.equal ( Just "", Just "" )
+        , Test.test "selection resets to empty when the default is not one of the options shown" <|
+            \_ ->
+                let
+                    json =
+                        """[
+                          { "type": "text", "required": false, "key": "other", "label": "Other", "width": "100%" },
+                          { "type": "radio_card", "required": false, "key": "f", "label": "F", "width": "100%", "default": "a",
+                            "options": [ { "value": "a", "label": "A" } ],
+                            "conditionalOptions": [
+                              { "when": { "dependsOn": "other", "equals": "x" }, "options": [ { "value": "c", "label": "C" }, { "value": "d", "label": "D" } ] }
+                            ] }
+                        ]"""
+                in
+                decodeFields json
+                    |> Fields.updateStringField "other" "x"
+                    |> Fields.updateOptionField "f" { value = "c", label = Nothing }
+                    |> Fields.updateStringField "other" "y"
+                    |> valueOf
+                    |> Expect.equal (Just "a")
+        , Test.test "selection resets to empty when the default is not shown" <|
+            \_ ->
+                let
+                    json =
+                        """[
+                          { "type": "text", "required": false, "key": "other", "label": "Other", "width": "100%" },
+                          { "type": "radio_card", "required": false, "key": "f", "label": "F", "width": "100%", "default": "a",
+                            "options": [ { "value": "a", "label": "A" }, { "value": "b", "label": "B" } ],
+                            "conditionalOptions": [
+                              { "when": { "dependsOn": "other", "equals": "x" }, "options": [ { "value": "c", "label": "C" } ] },
+                              { "when": { "dependsOn": "other", "equals": "y" }, "options": [ { "value": "d", "label": "D" } ] }
+                            ] }
+                        ]"""
+                in
+                decodeFields json
+                    |> Fields.updateStringField "other" "x"
+                    |> Fields.updateOptionField "f" { value = "c", label = Nothing }
+                    |> Fields.updateStringField "other" "y"
+                    |> valueOf
+                    |> Expect.equal (Just "")
+        , Test.test "selection is kept when it is still an option" <|
+            \_ ->
+                conditionalFields "x"
+                    |> Fields.updateOptionField "f" { value = "c", label = Nothing }
+                    |> Fields.updateStringField "other" "x"
+                    |> valueOf
+                    |> Expect.equal (Just "c")
+        , Test.test "decodes as a radio card field with its options" <|
             \_ ->
                 case Dict.get "f" (decodeFields (fieldsJson "true")) of
                     Just (Field.StringField_ (Field.RadioCardField props)) ->
