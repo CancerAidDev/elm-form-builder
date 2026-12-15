@@ -3,7 +3,7 @@ module Form.Fields exposing
     , decoder, encode
     , updateBoolField, updateCheckboxGroupField, updateFieldRemoteOptions, updateIntegerField, updateOptionField, updateRadioBoolField, updateRadioEnumField, updateStringField, updateMultiStringOptionField, updateShowDropdown, resetValueToDefault, updateSearchbar, updateTags, updateTagInput
     , hasCheckboxConsentField, isEnabled, isShown
-    , resolveStringFieldOptions
+    , resolveRadioCardOptions
     )
 
 {-| Fields.
@@ -31,7 +31,7 @@ module Form.Fields exposing
 
 # Option content
 
-@docs resolveStringFieldOptions
+@docs resolveRadioCardOptions
 
 -}
 
@@ -195,8 +195,8 @@ updateHiddenByFields fields =
 
 {-| Radio card options with their first matching variant applied (display only, values never change).
 -}
-resolveStringFieldOptions : Fields -> Field.StringField -> Field.StringField
-resolveStringFieldOptions fields stringField =
+resolveRadioCardOptions : Fields -> Field.StringField -> Field.StringField
+resolveRadioCardOptions fields stringField =
     case stringField of
         Field.RadioCardField properties ->
             let

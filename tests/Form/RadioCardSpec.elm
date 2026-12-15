@@ -56,7 +56,7 @@ shownOptions : Fields.Fields -> List { value : String, label : String, descripti
 shownOptions fields =
     case Dict.get "f" fields of
         Just (Field.StringField_ stringField) ->
-            case Fields.resolveStringFieldOptions fields stringField of
+            case Fields.resolveRadioCardOptions fields stringField of
                 Field.RadioCardField props ->
                     List.map (\o -> { value = o.value, label = o.label, description = o.description, backgroundImage = o.backgroundImage }) props.options
 

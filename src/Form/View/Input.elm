@@ -266,7 +266,7 @@ control time (Locale.Locale _ code) disabled hasError fields key field =
             Radio.radio key properties disabled
 
         Field.StringField_ ((Field.RadioCardField _) as stringField) ->
-            case Fields.resolveStringFieldOptions fields stringField of
+            case Fields.resolveRadioCardOptions fields stringField of
                 Field.RadioCardField properties ->
                     Radio.radioCard key properties disabled
 
