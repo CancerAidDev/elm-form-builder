@@ -26,10 +26,6 @@ suite =
             \_ ->
                 Decode.decodeString Condition.decoder """{ "field": "other", "equals": "x" }"""
                     |> Expect.equal (Ok (Condition.Equals "other" "x"))
-        , Test.test "decodes notEquals" <|
-            \_ ->
-                Decode.decodeString Condition.decoder """{ "field": "other", "notEquals": "x" }"""
-                    |> Expect.equal (Ok (Condition.NotEquals "other" "x"))
         , Test.test "decodes nested any/all" <|
             \_ ->
                 Decode.decodeString Condition.decoder """{ "any": [ { "all": [ { "field": "a", "equals": "1" } ] }, { "field": "b", "equals": "2" } ] }"""
@@ -38,7 +34,7 @@ suite =
             \_ ->
                 Decode.decodeString Condition.decoder """{ "equals": "x" }"""
                     |> Expect.err
-        , Test.test "fails without equals/notEquals" <|
+        , Test.test "fails without equals" <|
             \_ ->
                 Decode.decodeString Condition.decoder """{ "field": "other" }"""
                     |> Expect.err
@@ -50,8 +46,6 @@ suite =
                 , Condition.evaluate lookup (Condition.Equals "missing" "x")
                 ]
                     |> Expect.equal [ False, False ]
-        , Test.test "notEquals is true for a missing field" <|
-            \_ -> Condition.evaluate lookup (Condition.NotEquals "missing" "x") |> Expect.equal True
         , Test.test "any and all" <|
             \_ ->
                 [ Condition.evaluate lookup (Condition.Any [ Condition.Equals "other" "y", Condition.Equals "other" "x" ])
