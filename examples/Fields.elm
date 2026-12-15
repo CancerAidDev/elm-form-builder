@@ -505,31 +505,35 @@ fields =
             options =
                 [ { value = "labelAndDescription"
                   , label = "Label and description"
-                  , labelImg = Nothing
+                  , labelImage = Nothing
                   , description = Just "Description shown under the label"
                   , backgroundImage = Nothing
                   , selectedBackgroundImage = Nothing
+                  , variants = []
                   }
                 , { value = "labelOnly"
                   , label = "Label only"
-                  , labelImg = Nothing
+                  , labelImage = Nothing
                   , description = Nothing
                   , backgroundImage = Nothing
                   , selectedBackgroundImage = Nothing
+                  , variants = []
                   }
                 , { value = "selectedBackground"
                   , label = "Label image, background and selected background"
-                  , labelImg = Just "https://placehold.co/160x48/honeydew/blue?text=Label+image"
+                  , labelImage = Just "https://placehold.co/160x48/honeydew/blue?text=Label+image"
                   , description = Just "The selected background image replaces the background image"
                   , backgroundImage = Just "https://placehold.co/600x200/honeydew/honeydew"
                   , selectedBackgroundImage = Just "https://placehold.co/600x200/lightgreen/lightgreen"
+                  , variants = []
                   }
                 , { value = "overlay"
                   , label = "Label image and background (selected colour overlay)"
-                  , labelImg = Just "https://placehold.co/160x48/plum/blue?text=Label+image"
+                  , labelImage = Just "https://placehold.co/160x48/plum/blue?text=Label+image"
                   , description = Just "No selected background image, so the selected colour is overlaid on the background image"
                   , backgroundImage = Just "https://placehold.co/600x200/plum/plum"
                   , selectedBackgroundImage = Nothing
+                  , variants = []
                   }
                 ]
           in
@@ -543,16 +547,30 @@ fields =
         ( "conditionalRadioCard"
         , FormField.radioCardDefault
             |> FormField.setIsRequired IsRequired.No
-            |> FormField.setLabel "Conditional radio card (options change when the radio card above is 'Label only')"
+            |> FormField.setLabel "Radio card with variants (content change when 'Label only' is selected above)"
             |> FormField.setOrder order
-            |> FormField.setConditionalOptions
-                [ { when = Condition.Equals "radioCardGroup" "labelOnly"
-                  , options = [ { value = "c", label = "Option C", labelImg = Nothing, description = Nothing, backgroundImage = Nothing, selectedBackgroundImage = Nothing } ]
-                  }
-                ]
             |> FormField.radioCard
-                [ { value = "a", label = "Option A", labelImg = Nothing, description = Nothing, backgroundImage = Nothing, selectedBackgroundImage = Nothing }
-                , { value = "b", label = "Option B", labelImg = Nothing, description = Nothing, backgroundImage = Nothing, selectedBackgroundImage = Nothing }
+                [ { value = "a"
+                  , label = "Option A"
+                  , labelImage = Nothing
+                  , description = Just "Description A"
+                  , backgroundImage = Nothing
+                  , selectedBackgroundImage = Nothing
+                  , variants =
+                        [ { when = Condition.Equals "radioCardGroup" "labelOnly"
+                          , label = Just "Option A (variant)"
+                          , description = Just "Description A (variant)"
+                          }
+                        ]
+                  }
+                , { value = "b"
+                  , label = "Option B"
+                  , labelImage = Nothing
+                  , description = Just "Description B"
+                  , backgroundImage = Nothing
+                  , selectedBackgroundImage = Nothing
+                  , variants = []
+                  }
                 ]
         )
     , \order ->

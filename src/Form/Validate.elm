@@ -43,7 +43,7 @@ validateField : Time.Posix -> Locale.Locale -> Fields.Fields -> Field.Field -> R
 validateField now locale fields field =
     case field of
         Field.StringField_ stringField ->
-            ValidateStringField.validate now locale (Fields.resolveStringFieldOptions fields stringField)
+            ValidateStringField.validate now locale stringField
                 |> Result.map
                     (\validField ->
                         Field.StringField_ (Field.updateStringValue_ (ForSubmission.formatForSubmission locale validField) stringField)

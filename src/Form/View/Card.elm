@@ -46,7 +46,7 @@ imageCard :
     { id : String
     , name : String
     , title : String
-    , labelImg : Maybe String
+    , labelImage : Maybe String
     , description : Maybe String
     , backgroundImage : Maybe String
     , selectedBackgroundImage : Maybe String
@@ -59,7 +59,7 @@ imageCard config =
     cardLabel config
         [ viewBackground config.selected config.backgroundImage config.selectedBackgroundImage
         , radioInput config
-        , content [ viewLabel config.title config.labelImg, viewDescription config.description ]
+        , content [ viewLabel config.title config.labelImage, viewDescription config.description ]
         ]
 
 
@@ -101,8 +101,8 @@ titleText title =
 
 
 viewLabel : String -> Maybe String -> Html.Html Msg.Msg
-viewLabel title labelImg =
-    case labelImg of
+viewLabel title labelImage =
+    case labelImage of
         Just url ->
             Html.img [ HtmlAttributes.src url, HtmlAttributes.alt title ] []
 

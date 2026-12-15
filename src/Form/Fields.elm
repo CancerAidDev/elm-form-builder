@@ -3,7 +3,7 @@ module Form.Fields exposing
     , decoder, encode
     , updateBoolField, updateCheckboxGroupField, updateFieldRemoteOptions, updateIntegerField, updateOptionField, updateRadioBoolField, updateRadioEnumField, updateStringField, updateMultiStringOptionField, updateShowDropdown, resetValueToDefault, updateSearchbar, updateTags, updateTagInput
     , hasCheckboxConsentField, isEnabled, isShown
-    , resolveOptions, resolveStringFieldOptions
+    , resolveStringFieldOptions
     )
 
 {-| Fields.
@@ -29,18 +29,18 @@ module Form.Fields exposing
 @docs hasCheckboxConsentField, isEnabled, isShown
 
 
-# Conditional options
+# Option content
 
-@docs resolveOptions, resolveStringFieldOptions
+@docs resolveStringFieldOptions
 
 -}
 
 import Dict
 import Form.Field as Field
-import Form.Field.ConditionalOptions as ConditionalOptions
 import Form.Field.FieldType as FieldType
 import Form.Field.Json as FieldJson
 import Form.Field.Option as Option
+import Form.Field.RadioCardOption as RadioCardOption
 import Form.Field.RadioEnum as RadioEnum
 import Http.Detailed as HttpDetailed
 import Json.Decode as Decode
@@ -97,7 +97,6 @@ resetValueToDefault : String -> Fields -> Fields
 resetValueToDefault key =
     Dict.update key (Maybe.map Field.resetValueToDefault)
         >> updateEnabledByFields
-        >> updateConditionalOptionsFields
 
 
 {-| -}
@@ -106,7 +105,6 @@ updateStringField key value =
     Dict.update key (Maybe.map (Field.updateStringValue value))
         >> updateEnabledByFields
         >> updateHiddenByFields
-        >> updateConditionalOptionsFields
 
 
 {-| -}
@@ -121,7 +119,6 @@ updateOptionField : String -> Option.Option -> Fields -> Fields
 updateOptionField key value =
     Dict.update key (Maybe.map (Field.updateStringValue value.value))
         >> updateEnabledByFields
-        >> updateConditionalOptionsFields
 
 
 {-| -}
@@ -130,7 +127,6 @@ updateBoolField key value =
     Dict.update key (Maybe.map (Field.updateBoolValue value))
         >> updateEnabledByFields
         >> updateHiddenByFields
-        >> updateConditionalOptionsFields
 
 
 {-| -}
@@ -139,7 +135,6 @@ updateCheckboxGroupField groupKey checkboxKey value =
     Dict.update groupKey (Maybe.map (Field.updateCheckboxGroupValue checkboxKey value))
         >> updateEnabledByFields
         >> updateHiddenByFields
-        >> updateConditionalOptionsFields
 
 
 {-| -}
@@ -155,7 +150,6 @@ updateRadioBoolField key value =
     Dict.update key (Maybe.map (Field.updateRadioBoolValue (Just value)))
         >> updateEnabledByFields
         >> updateHiddenByFields
-        >> updateConditionalOptionsFields
 
 
 {-| -}
@@ -199,77 +193,20 @@ updateHiddenByFields fields =
         |> Dict.fromList
 
 
-{-| Resets a radio card value that is no longer one of its resolved options
-(its conditional options depend on another field that just changed).
-
-Fold through the fields sorted by order, like `updateEnabledByFields`, so a field depending on another
-radio card that was just reset sees its new value. The field depended on has to precede the radio card.
-
--}
-updateConditionalOptionsFields : Fields -> Fields
-updateConditionalOptionsFields fields =
-    let
-        reset : Fields -> Field.Field -> Field.Field
-        reset current field =
-            case field of
-                Field.StringField_ (Field.RadioCardField properties) ->
-                    let
-                        isAllowed : Field.Field -> Bool
-                        isAllowed candidate =
-                            case candidate of
-                                Field.StringField_ (Field.RadioCardField candidateProperties) ->
-                                    candidateProperties.value
-                                        == ""
-                                        || List.member candidateProperties.value (List.map .value (resolveOptions current properties.conditionalOptions properties.options))
-
-                                _ ->
-                                    True
-                    in
-                    if isAllowed field then
-                        field
-
-                    else
-                        let
-                            defaulted =
-                                Field.resetValueToDefault field
-                        in
-                        if isAllowed defaulted then
-                            defaulted
-
-                        else
-                            -- the default isn't one of the options shown, so leave nothing selected
-                            Field.updateStringValue "" field
-
-                _ ->
-                    field
-    in
-    Dict.toList fields
-        |> List.sortBy (Tuple.second >> Field.getOrder)
-        |> List.foldl
-            (\( key, field ) acc ->
-                Dict.insert key (reset acc field) acc
-            )
-            fields
-
-
-{-| Radio cards show and validate against the options for the current values of the fields they depend on.
+{-| Radio card options with their first matching variant applied (display only, values never change).
 -}
 resolveStringFieldOptions : Fields -> Field.StringField -> Field.StringField
 resolveStringFieldOptions fields stringField =
     case stringField of
         Field.RadioCardField properties ->
-            Field.RadioCardField { properties | options = resolveOptions fields properties.conditionalOptions properties.options }
+            let
+                lookup key =
+                    Dict.get key fields |> Maybe.andThen Field.getStringValue
+            in
+            Field.RadioCardField { properties | options = List.map (RadioCardOption.resolve lookup) properties.options }
 
         _ ->
             stringField
-
-
-{-| The options to use: the first conditional entry whose condition is met by the current
-field values, otherwise the base options.
--}
-resolveOptions : Fields -> List (ConditionalOptions.ConditionalOptions a) -> List a -> List a
-resolveOptions fields conditionalOptions baseOptions =
-    ConditionalOptions.resolve (\key -> Dict.get key fields |> Maybe.andThen Field.getStringValue) baseOptions conditionalOptions
 
 
 {-| -}

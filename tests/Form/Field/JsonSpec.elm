@@ -722,10 +722,9 @@ suite =
                                         , order = order
                                         , default = Nothing
                                         , options =
-                                            [ { value = "a", label = "Option A", labelImg = Nothing, description = Nothing, backgroundImage = Nothing, selectedBackgroundImage = Nothing }
-                                            , { value = "b", label = "Option B", labelImg = Nothing, description = Nothing, backgroundImage = Nothing, selectedBackgroundImage = Nothing }
+                                            [ { value = "a", label = "Option A", labelImage = Nothing, description = Nothing, backgroundImage = Nothing, selectedBackgroundImage = Nothing, variants = [] }
+                                            , { value = "b", label = "Option B", labelImage = Nothing, description = Nothing, backgroundImage = Nothing, selectedBackgroundImage = Nothing, variants = [] }
                                             ]
-                                        , conditionalOptions = []
                                         , value = ""
                                         , disabled = False
                                         , hidden = False
@@ -754,7 +753,7 @@ suite =
                                     {
                                         "value": "a",
                                         "label": "Option A",
-                                        "labelImg": "label.png",
+                                        "labelImage": "label.png",
                                         "description": "Description",
                                         "backgroundImage": "background.png",
                                         "selectedBackgroundImage": "selected.png"
@@ -778,13 +777,13 @@ suite =
                                         , options =
                                             [ { value = "a"
                                               , label = "Option A"
-                                              , labelImg = Just "label.png"
+                                              , labelImage = Just "label.png"
                                               , description = Just "Description"
                                               , backgroundImage = Just "background.png"
                                               , selectedBackgroundImage = Just "selected.png"
+                                              , variants = []
                                               }
                                             ]
-                                        , conditionalOptions = []
                                         , value = "a"
                                         , disabled = True
                                         , hidden = True
