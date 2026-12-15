@@ -265,13 +265,8 @@ control time (Locale.Locale _ code) disabled hasError fields key field =
         Field.StringField_ (Field.RadioField properties) ->
             Radio.radio key properties disabled
 
-        Field.StringField_ ((Field.RadioCardField _) as stringField) ->
-            case Fields.resolveRadioCardOptions fields stringField of
-                Field.RadioCardField properties ->
-                    Radio.radioCard key properties disabled
-
-                _ ->
-                    HtmlExtra.nothing
+        Field.StringField_ (Field.RadioCardField properties) ->
+            Radio.radioCard key properties disabled fields
 
         Field.MultiStringField_ (Field.MultiSelectField properties) ->
             MultiSelect.multiSelect key properties disabled

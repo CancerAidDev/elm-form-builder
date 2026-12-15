@@ -3,6 +3,7 @@ module Form.RadioCardSpec exposing (suite)
 import Dict
 import Expect
 import Form.Field as Field
+import Form.Field.RadioCardOption as RadioCardOption
 import Form.Fields as Fields
 import Form.Locale as Locale
 import Form.Msg as Msg
@@ -56,9 +57,11 @@ shownOptions : Fields.Fields -> List { value : String, label : String, descripti
 shownOptions fields =
     case Dict.get "f" fields of
         Just (Field.StringField_ stringField) ->
-            case Fields.resolveRadioCardOptions fields stringField of
+            case stringField of
                 Field.RadioCardField props ->
-                    List.map (\o -> { value = o.value, label = o.label, description = o.description, backgroundImage = o.backgroundImage }) props.options
+                    props.options
+                        |> List.map (RadioCardOption.resolve (\key -> Dict.get key fields |> Maybe.andThen Field.getStringValue))
+                        |> List.map (\o -> { value = o.value, label = o.label, description = o.description, backgroundImage = o.backgroundImage })
 
                 _ ->
                     []
