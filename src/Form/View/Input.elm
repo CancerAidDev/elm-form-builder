@@ -77,14 +77,9 @@ view time submitted locale fields key field =
                 locale
                 disabled
                 hasError
+                fields
                 key
-                (case field of
-                    Field.StringField_ stringField ->
-                        Field.StringField_ (Fields.resolveStringFieldOptions fields stringField)
-
-                    _ ->
-                        field
-                )
+                field
             , nullableOption disabled key field
             , helpText errorMessage (Field.getHelperText field)
             ]
@@ -235,8 +230,8 @@ labelExtraContent { content, classes } =
         (Markdown.toHtml content)
 
 
-control : Time.Posix -> Locale.Locale -> Bool -> Bool -> String -> Field.Field -> Html.Html Msg.Msg
-control time (Locale.Locale _ code) disabled hasError key field =
+control : Time.Posix -> Locale.Locale -> Bool -> Bool -> Fields.Fields -> String -> Field.Field -> Html.Html Msg.Msg
+control time (Locale.Locale _ code) disabled hasError fields key field =
     case field of
         Field.StringField_ (Field.SimpleField properties) ->
             case properties.tipe of
@@ -271,7 +266,7 @@ control time (Locale.Locale _ code) disabled hasError key field =
             Radio.radio key properties disabled
 
         Field.StringField_ (Field.RadioCardField properties) ->
-            Radio.radioCard key properties disabled
+            Radio.radioCard key properties disabled fields
 
         Field.MultiStringField_ (Field.MultiSelectField properties) ->
             MultiSelect.multiSelect key properties disabled

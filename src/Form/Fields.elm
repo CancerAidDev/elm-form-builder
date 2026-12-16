@@ -3,7 +3,6 @@ module Form.Fields exposing
     , decoder, encode
     , updateBoolField, updateCheckboxGroupField, updateFieldRemoteOptions, updateIntegerField, updateOptionField, updateRadioBoolField, updateRadioEnumField, updateStringField, updateMultiStringOptionField, updateShowDropdown, resetValueToDefault, updateSearchbar, updateTags, updateTagInput
     , hasCheckboxConsentField, isEnabled, isShown
-    , resolveStringFieldOptions
     )
 
 {-| Fields.
@@ -28,11 +27,6 @@ module Form.Fields exposing
 
 @docs hasCheckboxConsentField, isEnabled, isShown
 
-
-# Option content
-
-@docs resolveStringFieldOptions
-
 -}
 
 import Dict
@@ -40,7 +34,6 @@ import Form.Field as Field
 import Form.Field.FieldType as FieldType
 import Form.Field.Json as FieldJson
 import Form.Field.Option as Option
-import Form.Field.RadioCardOption as RadioCardOption
 import Form.Field.RadioEnum as RadioEnum
 import Http.Detailed as HttpDetailed
 import Json.Decode as Decode
@@ -191,22 +184,6 @@ updateHiddenByFields fields =
                 ( key, updateHiddenField field )
             )
         |> Dict.fromList
-
-
-{-| Radio card options with their first matching variant applied (display only, values never change).
--}
-resolveStringFieldOptions : Fields -> Field.StringField -> Field.StringField
-resolveStringFieldOptions fields stringField =
-    case stringField of
-        Field.RadioCardField properties ->
-            let
-                lookup key =
-                    Dict.get key fields |> Maybe.andThen Field.getStringValue
-            in
-            Field.RadioCardField { properties | options = List.map (RadioCardOption.resolve lookup) properties.options }
-
-        _ ->
-            stringField
 
 
 {-| -}
