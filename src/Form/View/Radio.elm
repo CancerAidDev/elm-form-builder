@@ -10,12 +10,14 @@ module Form.View.Radio exposing (radio, radioBool, radioCard, radioEnum)
 -}
 
 import Accessibility.Aria as Aria
+import Dict
 import Form.Field as Field
 import Form.Field.Direction as Direction
 import Form.Field.Option as Option
 import Form.Field.RadioBool as RadioBool
 import Form.Field.RadioCardOption as RadioCardOption
 import Form.Field.RadioEnum as RadioEnum
+import Form.Fields as Fields
 import Form.Msg as Msg
 import Form.View.Card as Card
 import Html
@@ -59,8 +61,17 @@ viewRadioOption key { default, direction, value, disabled, hidden } enabledByDis
 
 {-| Radio field where each option is a card.
 -}
-radioCard : String -> Field.RadioCardFieldProperties -> Bool -> Html.Html Msg.Msg
-radioCard key { default, value, disabled, hidden, options } enabledByDisabled =
+radioCard : String -> Field.RadioCardFieldProperties -> Bool -> Fields.Fields -> Html.Html Msg.Msg
+radioCard key { default, value, disabled, hidden, options } enabledByDisabled fields =
+    let
+        resolvedOptions : List RadioCardOption.RadioCardOption
+        resolvedOptions =
+            let
+                lookup linkedFieldKey =
+                    Dict.get linkedFieldKey fields |> Maybe.andThen Field.getStringValue
+            in
+            List.map (RadioCardOption.resolve lookup) options
+    in
     HtmlExtra.viewIf (not hidden) <|
         radioCardContainer key
             (List.map
@@ -70,7 +81,7 @@ radioCard key { default, value, disabled, hidden, options } enabledByDisabled =
                             { id = key ++ "_" ++ option.value
                             , name = key
                             , title = option.label
-                            , labelImg = option.labelImg
+                            , labelImage = option.labelImage
                             , description = option.description
                             , backgroundImage = option.backgroundImage
                             , selectedBackgroundImage = option.selectedBackgroundImage
@@ -80,7 +91,7 @@ radioCard key { default, value, disabled, hidden, options } enabledByDisabled =
                             }
                         ]
                 )
-                options
+                resolvedOptions
             )
 
 

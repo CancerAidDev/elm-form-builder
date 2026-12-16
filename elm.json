@@ -5,6 +5,7 @@
     "license": "Apache-2.0",
     "version": "28.0.1",
     "exposed-modules": [
+        "Form.Field.Condition",
         "Form.Field.Direction",
         "Form.Field.DecoderForOptions",
         "Form.Field.FieldType",
