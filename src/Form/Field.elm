@@ -7,10 +7,9 @@ module Form.Field exposing
     , nullableOptionValue
     , getBoolProperties, getCheckboxGroupTypes, getEnabledBy, getUnhiddenBy, getHelperText, getRequiredMessage, getInvalidMessage, getLabel, getLabelExtraContent, getIntegerValue, getOrder, getProperties, getStringType, getStringValue, getStringValue_, getParsedDateValue_, getMultiStringValue_, getType, getUrl, getMax, getMin, getDecoderForOptions
     , resetValueToDefault, updateBoolValue, updateCheckboxValue_, updateCheckboxGroupValue, updateIntegerValue, updateIntegerValue_, updateRadioBoolValue, updateRadioBoolValue_, updateRadioEnumValue, updateRadioEnumValue_, updateRemoteOptions, updateStringValue, updateParsedDateValue, updateStringDisabled, updateMultiStringOption, updateStringValue_, updateMultiStringValue_, updateShowDropdown, maybeUpdateStringValue, updateTagsInputBarValue, updateTagsValue, updateTagsValue_, updateSearchableSelectInput
-    , isCheckbox, isRequired, isSpanLabel
+    , isCheckbox, isCheckboxGroup, isRequired, isSpanLabel
     , encode
     , dictFieldKey
-    , isCheckboxGroup
     )
 
 {-| Field type and helper functions
@@ -55,7 +54,7 @@ module Form.Field exposing
 
 # Predicates
 
-@docs isCheckbox, isRequired, isSpanLabel
+@docs isCheckbox, isCheckboxGroup, isRequired, isSpanLabel
 
 
 # Encode

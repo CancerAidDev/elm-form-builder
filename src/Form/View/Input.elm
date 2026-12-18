@@ -180,8 +180,8 @@ hasMediumGap field =
         Field.StringField_ (Field.RadioCardField _) ->
             True
 
-        Field.StringField_ (Field.SimpleField { nullableOptionLabel }) ->
-            nullableOptionLabel /= Nothing
+        Field.StringField_ (Field.SimpleField { nullableOptionLabel, tipe }) ->
+            nullableOptionLabel /= Nothing || tipe == FieldType.TextArea
 
         Field.BoolField_ (Field.RadioBoolField _) ->
             True
